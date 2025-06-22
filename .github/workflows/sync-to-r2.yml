@@ -16,17 +16,15 @@ jobs:
       uses: actions/checkout@v4
       
     - name: Configure AWS CLI for R2
-      uses: aws-actions/configure-aws-credentials@v4
-      with:
-        aws-access-key-id: ${{ secrets.R2_ACCESS_KEY_ID }}
-        aws-secret-access-key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        aws-region: auto
+      run: |
+        # Configure AWS CLI with R2 credentials (no STS validation needed)
+        aws configure set aws_access_key_id "${{ secrets.R2_ACCESS_KEY_ID }}"
+        aws configure set aws_secret_access_key "${{ secrets.R2_SECRET_ACCESS_KEY }}"
+        aws configure set region us-east-1  # Dummy region for R2
+        aws configure set output json
         
     - name: Sync HTML files to R2 bucket
       run: |
-        # Set the R2 endpoint
-        aws configure set default.s3.endpoint_url https://${{ secrets.R2_ENDPOINT }}
-        
         # Sync only HTML files to the R2 bucket
         for file in *.html; do
           if [ -f "$file" ]; then
