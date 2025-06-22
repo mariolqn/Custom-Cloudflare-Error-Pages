@@ -82,6 +82,44 @@ Trigger different error conditions to see your custom pages in action!
 
 ---
 
+## 🔄 Automatic R2 Sync (GitHub Actions)
+
+This repository includes a GitHub Actions workflow that automatically syncs HTML files to a Cloudflare R2 bucket whenever changes are pushed to the main branch.
+
+### **Setup Requirements**
+
+1. **Create R2 Bucket**: Set up an R2 bucket in your Cloudflare dashboard for static hosting
+2. **Generate R2 API Token**: Create API credentials with read/write access to your R2 bucket
+3. **Configure Repository Secrets**: Add the following secrets to your GitHub repository:
+
+#### **Required GitHub Secrets**
+
+Navigate to `Settings > Secrets and variables > Actions` in your GitHub repository and add:
+
+| Secret Name | Description | Example |
+|-------------|-------------|---------|
+| `R2_ACCESS_KEY_ID` | Your R2 Access Key ID | `abc123def456...` |
+| `R2_SECRET_ACCESS_KEY` | Your R2 Secret Access Key | `xyz789uvw012...` |
+| `R2_ENDPOINT` | Your R2 endpoint URL | `d6bb6dc2be8167f54e1c1b1479b231c7.r2.cloudflarestorage.com` |
+| `R2_BUCKET_NAME` | Your R2 bucket name | `error-pages` |
+
+### **Workflow Features**
+
+- ✅ **Automatic triggering** on HTML file changes
+- ✅ **Manual triggering** via workflow dispatch
+- ✅ **HTML-only sync** to optimize deployment
+- ✅ **Verification step** to confirm successful upload
+- ✅ **AWS CLI compatibility** with R2's S3-compatible API
+
+### **Manual Trigger**
+
+You can manually trigger the sync workflow:
+1. Go to **Actions** tab in your GitHub repository
+2. Select **Sync HTML files to R2** workflow
+3. Click **Run workflow** button
+
+---
+
 ## 🛠️ Technical Implementation
 
 ### **Architecture Highlights**

@@ -1,0 +1,45 @@
+name: Sync HTML files to R2
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '*.html'
+  workflow_dispatch: # Allows manual triggering
+
+jobs:
+  sync-to-r2:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Configure AWS CLI for R2
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.R2_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        aws-region: auto
+        
+    - name: Sync HTML files to R2 bucket
+      run: |
+        # Set the R2 endpoint
+        aws configure set default.s3.endpoint_url https://${{ secrets.R2_ENDPOINT }}
+        
+        # Sync only HTML files to the R2 bucket
+        for file in *.html; do
+          if [ -f "$file" ]; then
+            echo "Uploading $file to R2 bucket..."
+            aws s3 cp "$file" "s3://${{ secrets.R2_BUCKET_NAME }}/$file" \
+              --endpoint-url https://${{ secrets.R2_ENDPOINT }}
+          fi
+        done
+        
+        echo "HTML files sync completed successfully!"
+        
+    - name: Verify sync
+      run: |
+        echo "Listing files in R2 bucket:"
+        aws s3 ls "s3://${{ secrets.R2_BUCKET_NAME }}/" \
+          --endpoint-url https://${{ secrets.R2_ENDPOINT }} 
