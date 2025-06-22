@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorry, you have been blocked</title>
+    <style>
+        :root {
+            --background-color: #111111;
+            --card-background: #ffffff;
+            --text-primary: #000000;
+            --text-secondary: #666666;
+            --error-color: #b91c1c;
+            --border-color: #e5e7eb;
+            --info-background: #f3f4f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--background-color);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            text-align: center;
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            font-weight: 500;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.125rem;
+            color: #9ca3af;
+            margin-bottom: 2.5rem;
+        }
+
+        .browser-frame {
+            background: var(--card-background);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            padding: 3rem 2rem;
+        }
+
+        .error-icon {
+            width: 24px;
+            height: 24px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .error-icon svg {
+            width: 100%;
+            height: 100%;
+            color: #000;
+        }
+
+        .error-message {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .error-heading {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 2rem 0 1rem;
+        }
+
+        .error-description {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .info-section {
+            background: #f8fafc;
+            margin: 2rem auto 0;
+            padding: 1rem;
+            max-width: 720px;
+            border-radius: 4px;
+        }
+
+        .info-list {
+            list-style: none;
+        }
+
+        .info-item {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 1rem;
+            padding: 0.25rem 0;
+            text-align: left;
+        }
+
+        .info-label {
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .info-value {
+            font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+            color: var(--text-primary);
+        }
+
+        @media (max-width: 640px) {
+            .browser-content {
+                padding: 2rem 1.5rem;
+            }
+
+            .main-title {
+                font-size: 1.5rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="main-title">Sorry, you have been blocked</h1>
+        <p class="subtitle">You are unable to access cloudflarepreview.com</p>
+
+        <div class="browser-frame">
+            <div class="browser-header">
+                <div class="browser-dot"></div>
+                <div class="browser-dot"></div>
+                <div class="browser-dot"></div>
+            </div>
+            <div class="browser-content">
+                <div class="error-icon">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" clip-rule="evenodd" 
+                            d="M12 4.5l-8 4v7A8.96 8.96 0 0 0 12 23a8.96 8.96 0 0 0 8-7.5v-7l-8-4zm0 2l6 3v5.5c0 3.23-2.4 6.23-6 7.18-3.6-.95-6-3.95-6-7.18v-5.5l6-3z" 
+                            fill="currentColor"/>
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M8 11a1 1 0 0 1 1-1h6a1 1 0 1 1 0 2H9a1 1 0 0 1-1-1z"
+                            fill="currentColor"/>
+                    </svg>
+                </div>
+
+                <style>
+                    .error-icon {
+                        width: 32px;
+                        height: 32px;
+                        margin-bottom: 1.5rem;
+                    }
+
+                    .error-icon svg {
+                        width: 100%;
+                        height: 100%;
+                        color: #000;
+                    }
+                </style>
+
+                <div class="error-message">
+                    <h2 class="error-heading">Why have I been blocked?</h2>
+                    <p class="error-description">
+                        This website is using a security service to protect itself from online attacks. 
+                        The action you just performed triggered the security solution. There are several 
+                        actions that could trigger this block including submitting a certain word or phrase, 
+                        a SQL command or malformed data.
+                    </p>
+                    <h2 class="error-heading">What can I do to resolve this?</h2>
+                    <p class="error-description">
+                        You can email the site owner to let them know you were blocked. Please include what 
+                        you were doing when this page came up and the Cloudflare Ray ID found at the bottom of this page.
+                    </p>
+                </div>
+
+                <div class="info-section">
+                    <ul class="info-list">
+                        <li class="info-item">
+                            <span class="info-label">Ray ID:</span>
+                            <span class="info-value">::RAY_ID::</span>
+                        </li>
+                        <li class="info-item">
+                            <span class="info-label">IP:</span>
+                            <span class="info-value">::CLIENT_IP::</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connection Error</title>
+    <style>
+        /* Modern reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #ffffff;
+            background-color: #000000;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Modern container with glassmorphism effect */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+        }
+
+        /* Modern error box styles */
+        .error-box {
+            margin-bottom: 30px;
+        }
+
+        .error-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 32px;
+            position: relative;
+        }
+
+        .error-icon {
+            width: 48px;
+            height: 48px;
+            margin-right: 20px;
+            color: #ff4655;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .error-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        /* Modern information section styles */
+        .info-section {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 32px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-item {
+            display: flex;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            font-weight: 500;
+            width: 120px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-value {
+            color: #ffffff;
+            font-family: 'SF Mono', 'Consolas', monospace;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        /* Modern Cloudflare box styles */
+        .cloudflare-error-box {
+            margin: 32px 0;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        /* Modern support info styles */
+        .support-info {
+            margin-top: 32px;
+            padding-top: 32px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* Modern description text */
+        .error-description {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            line-height: 1.7;
+            margin-top: 16px;
+        }
+
+        /* Gradient accent */
+        .gradient-accent {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(45deg, #ff4655, #ff8f9e);
+            filter: blur(100px);
+            opacity: 0.15;
+            border-radius: 100%;
+            z-index: -1;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translatey(0px); }
+            50% { transform: translatey(-20px); }
+            100% { transform: translatey(0px); }
+        }
+
+        /* Modern responsive adjustments */
+        @media (max-width: 640px) {
+            .container {
+                padding: 24px;
+            }
+
+            .error-title {
+                font-size: 24px;
+            }
+
+            .error-icon {
+                width: 36px;
+                height: 36px;
+            }
+
+            .info-section {
+                padding: 20px;
+            }
+
+            .info-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .info-label {
+                margin-bottom: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="gradient-accent"></div>
+        <div class="error-box">
+            <div class="error-header">
+                <div class="error-icon">
+                    <svg viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12 3L4 7v5c0 5.1 3.45 9.8 8 11 4.55-1.2 8-5.9 8-11V7l-8-4zm0 1.3l6.5 3.25v4.45c0 4.35-2.85 8.35-6.5 9.4-3.65-1.05-6.5-5.05-6.5-9.4V7.55L12 4.3z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <h1 class="error-title">Connection Error</h1>
+            </div>
+
+            <p class="error-description">
+                The connection to the server could not be established. Our team has been notified and is working to resolve this issue.
+            </p>
+
+            <div class="cloudflare-error-box">
+                ::CLOUDFLARE_ERROR_500S_BOX::
+            </div>
+
+            <div class="info-section">
+                <div class="info-item">
+                    <div class="info-label">IP Address</div>
+                    <div class="info-value">::CLIENT_IP::</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Ray ID</div>
+                    <div class="info-value">::RAY_ID::</div>
+                </div>
+            </div>
+
+            <div class="support-info">
+                If you continue to experience issues, please contact your website administrator with the information shown above.
+            </div>
+        </div>
+    </div>
+</body>
+</html>
