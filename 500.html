@@ -4,13 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Connection Error</title>
-    
+
     <!-- Preconnect hints for performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="dns-prefetch" href="//cloudflare.com">
-    
+
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff4655'%3E%3Cpath d='M12 3L4 7v5c0 5.1 3.45 9.8 8 11 4.55-1.2 8-5.9 8-11V7l-8-4z'/%3E%3C/svg%3E">
     <meta property="og:title" content="Connection Error - Server Unavailable">
     <meta property="og:description" content="The connection to the server could not be established. Our team has been notified and is working to resolve this issue.">
@@ -37,7 +37,7 @@
             --container-bg: rgba(255, 255, 255, 0.05);
             --info-bg: rgba(255, 255, 255, 0.08);
             --border-color: rgba(255, 255, 255, 0.1);
-            --accent-color: #ff4655;
+            --accent-color: #c62828;
         }
 
         [data-theme="light"] {
@@ -47,7 +47,7 @@
             --container-bg: rgba(0, 0, 0, 0.05);
             --info-bg: rgba(0, 0, 0, 0.08);
             --border-color: rgba(0, 0, 0, 0.1);
-            --accent-color: #ff4655;
+            --accent-color: #c62828;
         }
 
         body {
@@ -173,7 +173,7 @@
         }
 
         .retry-button:hover:not(:disabled) {
-            background: #e63946;
+            background: #b71c1c;
             transform: translateY(-1px);
         }
 
@@ -363,7 +363,7 @@
         <div class="error-box">
             <div class="error-header">
                 <div class="error-icon">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
                         <path d="M12 2L2 7v3c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z" stroke="currentColor" stroke-width="2" fill="none"/>
                         <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         <circle cx="12" cy="17" r="1" fill="currentColor"/>
@@ -377,8 +377,8 @@
             </p>
 
             <div class="retry-section">
-                <button class="retry-button" onclick="retryConnection()" id="retryBtn" aria-label="Retry connection">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <button class="retry-button" onclick="retryConnection()" id="retryBtn" aria-label="Retry connection" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
                         <path d="M4 12a8 8 0 0 1 8-8V2.5L16 6l-4 3.5V8a6 6 0 1 0 6 6h1.5a7.5 7.5 0 1 1-7.5-7.5z" fill="currentColor"/>
                     </svg>
                     <span id="retryText">Try Again</span>
@@ -408,12 +408,12 @@
     </div>
 
     <!-- Theme toggle button -->
-    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark/light mode" id="themeToggle">
-        <svg id="lightIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark/light mode" id="themeToggle" type="button">
+        <svg id="lightIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
             <path d="M12 3V1M12 23v-2M4.22 4.22l-1.42-1.42M21.2 21.2l-1.42-1.42M1 12h2M21 12h2M4.22 19.78l-1.42 1.42M21.2 2.8l-1.42 1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" fill="none"/>
         </svg>
-        <svg id="darkIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;">
+        <svg id="darkIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;" focusable="false">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" fill="currentColor"/>
         </svg>
     </button>
@@ -430,7 +430,7 @@
                     url: window.location.href,
                     rayId: document.querySelector('.info-value') ? document.querySelector('.info-value').textContent : 'unknown'
                 };
-                
+
                 console.log('Error tracked:', errorData);
                 localStorage.setItem('lastError', JSON.stringify(errorData));
             } catch (e) {
@@ -441,7 +441,7 @@
         // Offline detection
         function handleOfflineStatus() {
             const isOffline = !navigator.onLine;
-            
+
             if (isOffline) {
                 if (!document.querySelector('.offline-notice')) {
                     const offlineNotice = document.createElement('div');
@@ -464,7 +464,7 @@
                     offlineNotice.setAttribute('role', 'alert');
                     offlineNotice.setAttribute('aria-live', 'assertive');
                     document.body.appendChild(offlineNotice);
-                    
+
                     setTimeout(() => offlineNotice.style.transform = 'translateY(0)', 100);
                 }
             } else {
@@ -507,7 +507,7 @@
 
             const retryBtn = document.getElementById('retryBtn');
             retryBtn.setAttribute('aria-describedby', 'retry-description');
-            
+
             const retryDescription = document.createElement('span');
             retryDescription.id = 'retry-description';
             retryDescription.className = 'sr-only';
@@ -529,10 +529,10 @@
         function setTheme(theme) {
             document.documentElement.setAttribute('data-theme', theme);
             localStorage.setItem('theme', theme);
-            
+
             const lightIcon = document.getElementById('lightIcon');
             const darkIcon = document.getElementById('darkIcon');
-            
+
             if (theme === 'light') {
                 lightIcon.style.display = 'none';
                 darkIcon.style.display = 'block';
@@ -558,12 +558,12 @@
             const btn = document.getElementById('retryBtn');
             const text = document.getElementById('retryText');
             const countdown = document.getElementById('countdownText');
-            
-            trackError('connection_retry_attempt', { 
-                attempt: retryCount + 1, 
-                maxRetries: maxRetries 
+
+            trackError('connection_retry_attempt', {
+                attempt: retryCount + 1,
+                maxRetries: maxRetries
             });
-            
+
             if (retryCount >= maxRetries) {
                 btn.disabled = true;
                 text.textContent = 'Max retries reached';
@@ -571,13 +571,13 @@
                 trackError('connection_max_retries_reached', { totalAttempts: retryCount });
                 return;
             }
-            
+
             btn.disabled = true;
             retryCount++;
-            
+
             text.textContent = 'Retrying...';
             countdown.textContent = '';
-            
+
             setTimeout(() => {
                 const delay = baseDelay * Math.pow(2, retryCount - 1);
                 startCountdown(delay);
@@ -588,15 +588,15 @@
             const btn = document.getElementById('retryBtn');
             const text = document.getElementById('retryText');
             const countdown = document.getElementById('countdownText');
-            
+
             let remaining = seconds;
             text.textContent = 'Try Again';
-            
+
             const timer = setInterval(() => {
                 countdown.textContent = `Retry available in ${remaining}s`;
                 countdown.setAttribute('aria-live', 'polite');
                 remaining--;
-                
+
                 if (remaining < 0) {
                     clearInterval(timer);
                     btn.disabled = false;
@@ -615,7 +615,7 @@
                 e.preventDefault();
                 toggleTheme();
             }
-            
+
             if (e.key === 'r' && e.altKey) {
                 e.preventDefault();
                 const retryBtn = document.getElementById('retryBtn');
@@ -626,9 +626,9 @@
         });
 
         window.addEventListener('load', function() {
-            trackError('connection_error_page_loaded', { 
+            trackError('connection_error_page_loaded', {
                 loadTime: performance.now(),
-                referrer: document.referrer 
+                referrer: document.referrer
             });
         });
 

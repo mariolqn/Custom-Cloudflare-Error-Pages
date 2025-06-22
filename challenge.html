@@ -4,13 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Security Check</title>
-    
+
     <!-- Preconnect hints for performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="dns-prefetch" href="//cloudflare.com">
-    
+
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff4655'%3E%3Cpath d='M12 2L4 6v4c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-8-4z' stroke='currentColor' stroke-width='2' fill='none'/%3E%3C/svg%3E">
     <meta property="og:title" content="Security Check - Please Complete Verification">
     <meta property="og:description" content="Please complete the security check to access the site. This helps protect against automated access.">
@@ -343,7 +343,7 @@
         <div class="challenge-box">
             <div class="header">
                 <div class="security-icon">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
                         <path d="M12 2L4 6v4c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-8-4z" stroke="currentColor" stroke-width="2" fill="none"/>
                         <path d="M9 11l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         <circle cx="12" cy="16" r="1" fill="currentColor"/>
@@ -358,8 +358,8 @@
             </p>
 
             <div class="retry-section">
-                <button class="retry-button" onclick="retryChallenge()" id="retryBtn" aria-label="Retry security challenge">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <button class="retry-button" onclick="retryChallenge()" id="retryBtn" aria-label="Retry security challenge" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
                         <path d="M4 12a8 8 0 0 1 8-8V2.5L16 6l-4 3.5V8a6 6 0 1 0 6 6h1.5a7.5 7.5 0 1 1-7.5-7.5z" fill="currentColor"/>
                     </svg>
                     <span id="retryText">Retry Challenge</span>
@@ -385,12 +385,12 @@
     </div>
 
     <!-- Theme toggle button -->
-    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark/light mode" id="themeToggle">
-        <svg id="lightIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark/light mode" id="themeToggle" type="button">
+        <svg id="lightIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
             <path d="M12 3V1M12 23v-2M4.22 4.22l-1.42-1.42M21.2 21.2l-1.42-1.42M1 12h2M21 12h2M4.22 19.78l-1.42 1.42M21.2 2.8l-1.42 1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" fill="none"/>
         </svg>
-        <svg id="darkIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;">
+        <svg id="darkIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;" focusable="false">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" fill="currentColor"/>
         </svg>
     </button>
@@ -407,7 +407,7 @@
                     url: window.location.href,
                     rayId: document.querySelector('.info-value') ? document.querySelector('.info-value').textContent : 'unknown'
                 };
-                
+
                 console.log('Error tracked:', errorData);
                 localStorage.setItem('lastError', JSON.stringify(errorData));
             } catch (e) {
@@ -418,7 +418,7 @@
         // Offline detection
         function handleOfflineStatus() {
             const isOffline = !navigator.onLine;
-            
+
             if (isOffline) {
                 if (!document.querySelector('.offline-notice')) {
                     const offlineNotice = document.createElement('div');
@@ -441,7 +441,7 @@
                     offlineNotice.setAttribute('role', 'alert');
                     offlineNotice.setAttribute('aria-live', 'assertive');
                     document.body.appendChild(offlineNotice);
-                    
+
                     setTimeout(() => offlineNotice.style.transform = 'translateY(0)', 100);
                 }
             } else {
@@ -484,7 +484,7 @@
 
             const retryBtn = document.getElementById('retryBtn');
             retryBtn.setAttribute('aria-describedby', 'retry-description');
-            
+
             const retryDescription = document.createElement('span');
             retryDescription.id = 'retry-description';
             retryDescription.className = 'sr-only';
@@ -510,10 +510,10 @@
         function setTheme(theme) {
             document.documentElement.setAttribute('data-theme', theme);
             localStorage.setItem('theme', theme);
-            
+
             const lightIcon = document.getElementById('lightIcon');
             const darkIcon = document.getElementById('darkIcon');
-            
+
             if (theme === 'light') {
                 lightIcon.style.display = 'none';
                 darkIcon.style.display = 'block';
@@ -539,12 +539,12 @@
             const btn = document.getElementById('retryBtn');
             const text = document.getElementById('retryText');
             const countdown = document.getElementById('countdownText');
-            
-            trackError('security_challenge_retry_attempt', { 
-                attempt: retryCount + 1, 
-                maxRetries: maxRetries 
+
+            trackError('security_challenge_retry_attempt', {
+                attempt: retryCount + 1,
+                maxRetries: maxRetries
             });
-            
+
             if (retryCount >= maxRetries) {
                 btn.disabled = true;
                 text.textContent = 'Challenge limit reached';
@@ -552,13 +552,13 @@
                 trackError('challenge_max_retries_reached', { totalAttempts: retryCount });
                 return;
             }
-            
+
             btn.disabled = true;
             retryCount++;
-            
+
             text.textContent = 'Loading challenge...';
             countdown.textContent = '';
-            
+
             setTimeout(() => {
                 const delay = baseDelay * retryCount;
                 startCountdown(delay);
@@ -569,15 +569,15 @@
             const btn = document.getElementById('retryBtn');
             const text = document.getElementById('retryText');
             const countdown = document.getElementById('countdownText');
-            
+
             let remaining = seconds;
             text.textContent = 'Retry Challenge';
-            
+
             const timer = setInterval(() => {
                 countdown.textContent = `Next attempt in ${remaining}s`;
                 countdown.setAttribute('aria-live', 'polite');
                 remaining--;
-                
+
                 if (remaining < 0) {
                     clearInterval(timer);
                     btn.disabled = false;
@@ -596,7 +596,7 @@
                 e.preventDefault();
                 toggleTheme();
             }
-            
+
             if (e.key === 'r' && e.altKey) {
                 e.preventDefault();
                 const retryBtn = document.getElementById('retryBtn');
@@ -607,9 +607,9 @@
         });
 
         window.addEventListener('load', function() {
-            trackError('security_challenge_page_loaded', { 
+            trackError('security_challenge_page_loaded', {
                 loadTime: performance.now(),
-                referrer: document.referrer 
+                referrer: document.referrer
             });
         });
 

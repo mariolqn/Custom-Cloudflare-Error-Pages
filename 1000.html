@@ -4,16 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DNS Resolution Error</title>
-    
+
     <!-- Preconnect hints for performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="dns-prefetch" href="//cloudflare.com">
-    
+
     <!-- Preload critical resources -->
     <link rel="preload" as="style" href="data:text/css,*{margin:0;padding:0;box-sizing:border-box}" onload="this.onload=null;this.rel='stylesheet'">
-    
+
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff4655'%3E%3Cpath d='M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.07.07 1.25 1.25-1.41 1.41L13.1 15.2a6.5 6.5 0 1 1-3.6-12.2z'/%3E%3C/svg%3E">
     <meta property="og:title" content="DNS Resolution Error - Cannot Resolve Domain">
     <meta property="og:description" content="The DNS server could not resolve the domain name. Please try again later or contact your network administrator.">
@@ -358,7 +358,7 @@
         <div class="error-box">
             <div class="error-header">
                 <div class="error-icon">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
                         <path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.07.07 1.25 1.25-1.41 1.41L13.1 15.2a6.5 6.5 0 1 1-3.6-12.2z" stroke="currentColor" stroke-width="2" fill="none"/>
                         <circle cx="9.5" cy="9.5" r="2.5" stroke="currentColor" stroke-width="2" fill="none"/>
                         <path d="M21 21l-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -369,8 +369,8 @@
             </div>
 
             <div class="retry-section">
-                <button class="retry-button" onclick="retryConnection()" id="retryBtn" aria-label="Retry DNS resolution">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <button class="retry-button" onclick="retryConnection()" id="retryBtn" aria-label="Retry DNS resolution" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
                         <path d="M4 12a8 8 0 0 1 8-8V2.5L16 6l-4 3.5V8a6 6 0 1 0 6 6h1.5a7.5 7.5 0 1 1-7.5-7.5z" fill="currentColor"/>
                     </svg>
                     <span id="retryText">Try Again</span>
@@ -400,12 +400,12 @@
     </div>
 
     <!-- Theme toggle button -->
-    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark/light mode" id="themeToggle">
-        <svg id="lightIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark/light mode" id="themeToggle" type="button">
+        <svg id="lightIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
             <path d="M12 3V1M12 23v-2M4.22 4.22l-1.42-1.42M21.2 21.2l-1.42-1.42M1 12h2M21 12h2M4.22 19.78l-1.42 1.42M21.2 2.8l-1.42 1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" fill="none"/>
         </svg>
-        <svg id="darkIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;">
+        <svg id="darkIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;" focusable="false">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" fill="currentColor"/>
         </svg>
     </button>
@@ -423,10 +423,10 @@
                     url: window.location.href,
                     rayId: document.querySelector('.info-value') ? document.querySelector('.info-value').textContent : 'unknown'
                 };
-                
+
                 // In production, this would send to your analytics service
                 console.log('Error tracked:', errorData);
-                
+
                 // Store locally for offline situations
                 localStorage.setItem('lastError', JSON.stringify(errorData));
             } catch (e) {
@@ -438,7 +438,7 @@
         function handleOfflineStatus() {
             const container = document.querySelector('.container');
             const isOffline = !navigator.onLine;
-            
+
             if (isOffline) {
                 if (!document.querySelector('.offline-notice')) {
                     const offlineNotice = document.createElement('div');
@@ -461,7 +461,7 @@
                     offlineNotice.setAttribute('role', 'alert');
                     offlineNotice.setAttribute('aria-live', 'assertive');
                     document.body.appendChild(offlineNotice);
-                    
+
                     // Animate in
                     setTimeout(() => {
                         offlineNotice.style.transform = 'translateY(0)';
@@ -511,7 +511,7 @@
             // Add description to retry button
             const retryBtn = document.getElementById('retryBtn');
             retryBtn.setAttribute('aria-describedby', 'retry-description');
-            
+
             const retryDescription = document.createElement('span');
             retryDescription.id = 'retry-description';
             retryDescription.className = 'sr-only';
@@ -534,10 +534,10 @@
         function setTheme(theme) {
             document.documentElement.setAttribute('data-theme', theme);
             localStorage.setItem('theme', theme);
-            
+
             const lightIcon = document.getElementById('lightIcon');
             const darkIcon = document.getElementById('darkIcon');
-            
+
             if (theme === 'light') {
                 lightIcon.style.display = 'none';
                 darkIcon.style.display = 'block';
@@ -564,13 +564,13 @@
             const btn = document.getElementById('retryBtn');
             const text = document.getElementById('retryText');
             const countdown = document.getElementById('countdownText');
-            
+
             // Track retry attempt
-            trackError('dns_retry_attempt', { 
-                attempt: retryCount + 1, 
-                maxRetries: maxRetries 
+            trackError('dns_retry_attempt', {
+                attempt: retryCount + 1,
+                maxRetries: maxRetries
             });
-            
+
             if (retryCount >= maxRetries) {
                 btn.disabled = true;
                 text.textContent = 'Max retries reached';
@@ -578,14 +578,14 @@
                 trackError('dns_max_retries_reached', { totalAttempts: retryCount });
                 return;
             }
-            
+
             btn.disabled = true;
             retryCount++;
-            
+
             // Simulate retry attempt
             text.textContent = 'Resolving DNS...';
             countdown.textContent = '';
-            
+
             setTimeout(() => {
                 // Simulate failure (in real scenario, this would be an actual request)
                 const delay = baseDelay * Math.pow(2, retryCount - 1); // Exponential backoff
@@ -597,15 +597,15 @@
             const btn = document.getElementById('retryBtn');
             const text = document.getElementById('retryText');
             const countdown = document.getElementById('countdownText');
-            
+
             let remaining = seconds;
             text.textContent = 'Try Again';
-            
+
             const timer = setInterval(() => {
                 countdown.textContent = `Retry available in ${remaining}s`;
                 countdown.setAttribute('aria-live', 'polite');
                 remaining--;
-                
+
                 if (remaining < 0) {
                     clearInterval(timer);
                     btn.disabled = false;
@@ -625,7 +625,7 @@
                 e.preventDefault();
                 toggleTheme();
             }
-            
+
             if (e.key === 'r' && e.altKey) {
                 e.preventDefault();
                 const retryBtn = document.getElementById('retryBtn');
@@ -637,9 +637,9 @@
 
         // Page load error tracking
         window.addEventListener('load', function() {
-            trackError('dns_error_page_loaded', { 
+            trackError('dns_error_page_loaded', {
                 loadTime: performance.now(),
-                referrer: document.referrer 
+                referrer: document.referrer
             });
         });
 
