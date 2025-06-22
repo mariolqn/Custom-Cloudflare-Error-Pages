@@ -154,7 +154,6 @@ jobs:
     - name: Install accessibility testing tools
       run: |
         npm install -g @axe-core/cli pa11y lighthouse
-        pip install accessibility-checker
         
     - name: Start local server
       run: |

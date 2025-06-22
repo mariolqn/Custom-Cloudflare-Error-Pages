@@ -76,7 +76,7 @@ cd custom-cloudflare-error-pages
 npm install
 
 # Install Python dependencies (for additional validators)
-pip install html5validator accessibility-checker bandit safety beautifulsoup4
+pip install html5validator bandit safety beautifulsoup4
 
 # Install Playwright browsers
 npx playwright install
