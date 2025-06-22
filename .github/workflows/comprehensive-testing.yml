@@ -58,6 +58,9 @@ jobs:
         for file in *.html; do
           echo "Extracting and validating CSS from $file..."
           
+          # Export the filename as an environment variable for Python
+          export CURRENT_FILE="$file"
+          
           # Extract inline CSS and validate
           python3 << 'EOF'
         import re
@@ -66,9 +69,17 @@ jobs:
         import json
         import os
         
-        file_name = os.environ.get('GITHUB_FILE', '$file')
+        file_name = os.environ.get('CURRENT_FILE')
         
-        with open(file_name, 'r') as f:
+        if not file_name:
+            print('Error: No file specified')
+            sys.exit(1)
+        
+        if not os.path.exists(file_name):
+            print(f'Error: File {file_name} does not exist')
+            sys.exit(1)
+        
+        with open(file_name, 'r', encoding='utf-8') as f:
             content = f.read()
         
         # Extract CSS from style tags
@@ -90,18 +101,31 @@ jobs:
                     timeout=30
                 )
                 
-                result = response.json() if response.status_code == 200 else {'errors': ['API request failed']}
+                if response.status_code == 200:
+                    result = response.json()
+                else:
+                    result = {'errors': [f'API request failed with status {response.status_code}']}
                 
                 output_file = f'test-results/validation/{file_name[:-5]}-css-validation.json'
-                with open(output_file, 'w') as out:
+                with open(output_file, 'w', encoding='utf-8') as out:
                     json.dump(result, out, indent=2)
                     
                 print(f'CSS validation completed for {file_name}')
                 
             except Exception as e:
                 print(f'CSS validation failed for {file_name}: {e}')
+                # Create a failure result file
+                error_result = {'errors': [str(e)]}
+                output_file = f'test-results/validation/{file_name[:-5]}-css-validation.json'
+                with open(output_file, 'w', encoding='utf-8') as out:
+                    json.dump(error_result, out, indent=2)
         else:
             print(f'No CSS found in {file_name}')
+            # Create an empty result file
+            empty_result = {'message': 'No CSS content found in file'}
+            output_file = f'test-results/validation/{file_name[:-5]}-css-validation.json'
+            with open(output_file, 'w', encoding='utf-8') as out:
+                json.dump(empty_result, out, indent=2)
         EOF
         done
         
