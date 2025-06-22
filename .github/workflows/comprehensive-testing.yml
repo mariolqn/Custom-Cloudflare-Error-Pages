@@ -362,7 +362,7 @@ jobs:
                 content = f.read()
             
             # Extract CSP
-            csp_match = re.search(r'Content-Security-Policy["\'']\s+content=["\'\'](.*?)["\'\'']', content)
+            csp_match = re.search(r'Content-Security-Policy["\']\s+content=["\'](.*?)["\'"]', content)
             
             if csp_match:
                 csp = csp_match.group(1)
