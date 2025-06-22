@@ -1,20 +1,29 @@
-name: Sync HTML files to R2
+name: 🚀 Sync HTML files to R2
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - '*.html'
+  workflow_run:
+    workflows: ["🧪 Comprehensive Testing Suite"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch: # Allows manual triggering
 
 jobs:
   sync-to-r2:
     runs-on: ubuntu-latest
+    # Only run if the comprehensive testing workflow succeeded
+    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
     
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
       
+    - name: Verify comprehensive testing passed
+      if: github.event_name == 'workflow_run'
+      run: |
+        echo "🧪 Comprehensive testing workflow completed successfully!"
+        echo "✅ All tests passed - proceeding with R2 sync"
+        echo "Triggered by: ${{ github.event.workflow_run.head_commit.message }}"
+        
     - name: Configure AWS CLI for R2
       run: |
         # Configure AWS CLI with R2 credentials (no STS validation needed)
@@ -26,18 +35,27 @@ jobs:
     - name: Sync HTML files to R2 bucket
       run: |
         # Sync only HTML files to the R2 bucket
+        echo "🚀 Starting HTML files sync to R2..."
         for file in *.html; do
           if [ -f "$file" ]; then
-            echo "Uploading $file to R2 bucket..."
+            echo "📤 Uploading $file to R2 bucket..."
             aws s3 cp "$file" "s3://${{ secrets.R2_BUCKET_NAME }}/$file" \
               --endpoint-url https://${{ secrets.R2_ENDPOINT }}
           fi
         done
         
-        echo "HTML files sync completed successfully!"
+        echo "✅ HTML files sync completed successfully!"
         
     - name: Verify sync
       run: |
-        echo "Listing files in R2 bucket:"
+        echo "📋 Listing files in R2 bucket:"
         aws s3 ls "s3://${{ secrets.R2_BUCKET_NAME }}/" \
-          --endpoint-url https://${{ secrets.R2_ENDPOINT }} 
+          --endpoint-url https://${{ secrets.R2_ENDPOINT }}
+          
+    - name: Report sync status
+      run: |
+        echo "🎉 Deployment Summary:"
+        echo "├── Trigger: Comprehensive testing passed"
+        echo "├── Branch: ${{ github.ref_name }}"
+        echo "├── Commit: ${{ github.sha }}"
+        echo "└── Status: Successfully synced to R2" 
