@@ -4,6 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Connection Error</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff4655'%3E%3Cpath d='M12 3L4 7v5c0 5.1 3.45 9.8 8 11 4.55-1.2 8-5.9 8-11V7l-8-4z'/%3E%3C/svg%3E">
+    <meta property="og:title" content="Connection Error - Server Unavailable">
+    <meta property="og:description" content="The connection to the server could not be established. Our team has been notified and is working to resolve this issue.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#000000">
     <style>
         /* Modern reset and base styles */
         * {
@@ -12,29 +18,88 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --container-bg: rgba(255, 255, 255, 0.05);
+            --info-bg: rgba(255, 255, 255, 0.08);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent-color: #ff4655;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --text-secondary: rgba(0, 0, 0, 0.7);
+            --container-bg: rgba(0, 0, 0, 0.05);
+            --info-bg: rgba(0, 0, 0, 0.08);
+            --border-color: rgba(0, 0, 0, 0.1);
+            --accent-color: #ff4655;
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             line-height: 1.6;
-            color: #ffffff;
-            background-color: #000000;
+            color: var(--text-color);
+            background-color: var(--bg-color);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             padding: 20px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Theme toggle button */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 12px;
+            background: var(--container-bg);
+            color: var(--text-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+
+        .theme-toggle:hover {
+            background: var(--info-bg);
+            transform: scale(1.05);
+        }
+
+        .theme-toggle:focus {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+
+        .theme-toggle svg {
+            width: 20px;
+            height: 20px;
+            transition: transform 0.3s ease;
         }
 
         /* Modern container with glassmorphism effect */
         .container {
             max-width: 800px;
             margin: 0 auto;
-            background: rgba(255, 255, 255, 0.05);
+            background: var(--container-bg);
             border-radius: 16px;
             box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
             -webkit-backdrop-filter: blur(10px);
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
             padding: 40px;
+            transition: all 0.3s ease;
         }
 
         /* Modern error box styles */
@@ -53,7 +118,7 @@
             width: 48px;
             height: 48px;
             margin-right: 20px;
-            color: #ff4655;
+            color: var(--accent-color);
             animation: pulse 2s infinite;
         }
 
@@ -66,18 +131,68 @@
         .error-title {
             font-size: 32px;
             font-weight: 700;
-            color: #ffffff;
+            color: var(--text-color);
             letter-spacing: -0.5px;
             margin-bottom: 8px;
         }
 
+        /* Retry button styles */
+        .retry-section {
+            margin: 24px 0;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .retry-button {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .retry-button:hover:not(:disabled) {
+            background: #e63946;
+            transform: translateY(-1px);
+        }
+
+        .retry-button:focus {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+
+        .retry-button:disabled {
+            background: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .retry-button svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .countdown-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
         /* Modern information section styles */
         .info-section {
-            background: rgba(255, 255, 255, 0.08);
+            background: var(--info-bg);
             border-radius: 12px;
             padding: 24px;
             margin: 32px 0;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
         }
 
         .info-item {
@@ -93,45 +208,47 @@
         .info-label {
             font-weight: 500;
             width: 120px;
-            color: rgba(255, 255, 255, 0.7);
+            color: var(--text-secondary);
             font-size: 14px;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
 
         .info-value {
-            color: #ffffff;
+            color: var(--text-color);
             font-family: 'SF Mono', 'Consolas', monospace;
-            background: rgba(255, 255, 255, 0.05);
+            background: var(--container-bg);
             padding: 4px 12px;
             border-radius: 6px;
             font-size: 14px;
+            transition: all 0.3s ease;
         }
 
         /* Modern Cloudflare box styles */
         .cloudflare-error-box {
             margin: 32px 0;
             padding: 24px;
-            background: rgba(255, 255, 255, 0.08);
+            background: var(--info-bg);
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
             font-size: 15px;
             line-height: 1.7;
+            transition: all 0.3s ease;
         }
 
         /* Modern support info styles */
         .support-info {
             margin-top: 32px;
             padding-top: 32px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            color: rgba(255, 255, 255, 0.7);
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
             font-size: 14px;
             line-height: 1.7;
         }
 
         /* Modern description text */
         .error-description {
-            color: rgba(255, 255, 255, 0.7);
+            color: var(--text-secondary);
             font-size: 16px;
             line-height: 1.7;
             margin-top: 16px;
@@ -193,7 +310,9 @@
             <div class="error-header">
                 <div class="error-icon">
                     <svg viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12 3L4 7v5c0 5.1 3.45 9.8 8 11 4.55-1.2 8-5.9 8-11V7l-8-4zm0 1.3l6.5 3.25v4.45c0 4.35-2.85 8.35-6.5 9.4-3.65-1.05-6.5-5.05-6.5-9.4V7.55L12 4.3z" fill="currentColor"/>
+                        <path d="M12 2L2 7v3c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z" stroke="currentColor" stroke-width="2" fill="none"/>
+                        <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="17" r="1" fill="currentColor"/>
                     </svg>
                 </div>
                 <h1 class="error-title">Connection Error</h1>
@@ -202,6 +321,16 @@
             <p class="error-description">
                 The connection to the server could not be established. Our team has been notified and is working to resolve this issue.
             </p>
+
+            <div class="retry-section">
+                <button class="retry-button" onclick="retryConnection()" id="retryBtn" aria-label="Retry connection">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 12a8 8 0 0 1 8-8V2.5L16 6l-4 3.5V8a6 6 0 1 0 6 6h1.5a7.5 7.5 0 1 1-7.5-7.5z" fill="currentColor"/>
+                    </svg>
+                    <span id="retryText">Try Again</span>
+                </button>
+                <span class="countdown-text" id="countdownText"></span>
+            </div>
 
             <div class="cloudflare-error-box">
                 ::CLOUDFLARE_ERROR_500S_BOX::
@@ -223,5 +352,119 @@
             </div>
         </div>
     </div>
+
+    <!-- Theme toggle button -->
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark/light mode" id="themeToggle">
+        <svg id="lightIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3V1M12 23v-2M4.22 4.22l-1.42-1.42M21.2 21.2l-1.42-1.42M1 12h2M21 12h2M4.22 19.78l-1.42 1.42M21.2 2.8l-1.42 1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" fill="none"/>
+        </svg>
+        <svg id="darkIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" fill="currentColor"/>
+        </svg>
+    </button>
+
+    <script>
+        // Theme management
+        function getPreferredTheme() {
+            const stored = localStorage.getItem('theme');
+            if (stored) return stored;
+            return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            
+            const lightIcon = document.getElementById('lightIcon');
+            const darkIcon = document.getElementById('darkIcon');
+            
+            if (theme === 'light') {
+                lightIcon.style.display = 'none';
+                darkIcon.style.display = 'block';
+            } else {
+                lightIcon.style.display = 'block';
+                darkIcon.style.display = 'none';
+            }
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            setTheme(current === 'dark' ? 'light' : 'dark');
+        }
+
+        // Retry functionality with countdown
+        let retryCount = 0;
+        const maxRetries = 3;
+        const baseDelay = 5; // seconds
+
+        function retryConnection() {
+            const btn = document.getElementById('retryBtn');
+            const text = document.getElementById('retryText');
+            const countdown = document.getElementById('countdownText');
+            
+            if (retryCount >= maxRetries) {
+                btn.disabled = true;
+                text.textContent = 'Max retries reached';
+                countdown.textContent = 'Please contact support';
+                return;
+            }
+            
+            btn.disabled = true;
+            retryCount++;
+            
+            // Simulate retry attempt
+            text.textContent = 'Retrying...';
+            countdown.textContent = '';
+            
+            setTimeout(() => {
+                // Simulate failure (in real scenario, this would be an actual request)
+                const delay = baseDelay * Math.pow(2, retryCount - 1); // Exponential backoff
+                startCountdown(delay);
+            }, 2000);
+        }
+
+        function startCountdown(seconds) {
+            const btn = document.getElementById('retryBtn');
+            const text = document.getElementById('retryText');
+            const countdown = document.getElementById('countdownText');
+            
+            let remaining = seconds;
+            text.textContent = 'Try Again';
+            
+            const timer = setInterval(() => {
+                countdown.textContent = `Retry available in ${remaining}s`;
+                remaining--;
+                
+                if (remaining < 0) {
+                    clearInterval(timer);
+                    btn.disabled = false;
+                    countdown.textContent = '';
+                }
+            }, 1000);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 't' && e.altKey) {
+                e.preventDefault();
+                toggleTheme();
+            }
+            
+            if (e.key === 'r' && e.altKey) {
+                e.preventDefault();
+                const retryBtn = document.getElementById('retryBtn');
+                if (!retryBtn.disabled) {
+                    retryConnection();
+                }
+            }
+        });
+
+        // Initialize theme on page load
+        setTheme(getPreferredTheme());
+        
+        // Start initial countdown
+        startCountdown(baseDelay);
+    </script>
 </body>
 </html>

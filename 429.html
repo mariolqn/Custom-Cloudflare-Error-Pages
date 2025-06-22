@@ -4,6 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rate Limited</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff4655'%3E%3Ccircle cx='12' cy='12' r='10' stroke='currentColor' stroke-width='2' fill='none'/%3E%3Cpath d='M8 12h8' stroke='currentColor' stroke-width='2'/%3E%3C/svg%3E">
+    <meta property="og:title" content="Rate Limited - Too Many Requests">
+    <meta property="og:description" content="Your access has been temporarily rate limited due to exceeding the allowed number of requests. Please wait before trying again.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#000000">
     <style>
         * {
             margin: 0;
@@ -11,26 +17,85 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --container-bg: rgba(25, 25, 25, 0.98);
+            --info-bg: rgba(40, 40, 40, 0.95);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent-color: #ff4655;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --text-secondary: rgba(0, 0, 0, 0.7);
+            --container-bg: rgba(240, 240, 240, 0.98);
+            --info-bg: rgba(200, 200, 200, 0.95);
+            --border-color: rgba(0, 0, 0, 0.1);
+            --accent-color: #ff4655;
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             line-height: 1.6;
-            color: #ffffff;
-            background-color: #000000;
+            color: var(--text-color);
+            background-color: var(--bg-color);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             padding: 20px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Theme toggle button */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 12px;
+            background: var(--info-bg);
+            color: var(--text-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+
+        .theme-toggle:hover {
+            background: var(--container-bg);
+            transform: scale(1.05);
+        }
+
+        .theme-toggle:focus {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+
+        .theme-toggle svg {
+            width: 20px;
+            height: 20px;
+            transition: transform 0.3s ease;
         }
 
         .container {
             max-width: 800px;
             margin: 0 auto;
-            background: rgba(25, 25, 25, 0.98);
+            background: var(--container-bg);
             border-radius: 12px;
             padding: 40px;
             position: relative;
             overflow: hidden;
+            transition: all 0.3s ease;
         }
 
         .header {
@@ -43,7 +108,56 @@
         .icon-wrapper {
             width: 40px;
             height: 40px;
-            color: #ff4655;
+            color: var(--accent-color);
+        }
+
+        /* Retry button styles */
+        .retry-section {
+            margin: 24px 0;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .retry-button {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .retry-button:hover:not(:disabled) {
+            background: #e63946;
+            transform: translateY(-1px);
+        }
+
+        .retry-button:focus {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+
+        .retry-button:disabled {
+            background: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .retry-button svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .countdown-text {
+            color: var(--text-secondary);
+            font-size: 14px;
         }
 
         .title-group {
@@ -53,18 +167,18 @@
         .title {
             font-size: 24px;
             font-weight: 600;
-            color: #ffffff;
+            color: var(--text-color);
             margin-bottom: 4px;
         }
 
         .subtitle {
-            color: rgba(255, 255, 255, 0.6);
+            color: var(--text-secondary);
             font-size: 16px;
             font-weight: 400;
         }
 
         .description {
-            color: rgba(255, 255, 255, 0.8);
+            color: var(--text-secondary);
             font-size: 15px;
             line-height: 1.6;
             margin: 24px 0;
@@ -74,12 +188,13 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: rgba(255, 255, 255, 0.06);
+            background: var(--info-bg);
             padding: 8px 12px;
             border-radius: 6px;
-            color: rgba(255, 255, 255, 0.8);
+            color: var(--text-secondary);
             font-size: 14px;
             margin: 16px 0 24px;
+            transition: all 0.3s ease;
         }
 
         .retry-badge svg {
@@ -89,17 +204,19 @@
         }
 
         .error-box {
-            background: rgba(40, 40, 40, 0.95);
+            background: var(--info-bg);
             border-radius: 8px;
             padding: 24px;
             margin: 24px 0;
+            transition: all 0.3s ease;
         }
 
         .info-section {
-            background: rgba(40, 40, 40, 0.95);
+            background: var(--info-bg);
             border-radius: 8px;
             padding: 24px;
             margin-top: 24px;
+            transition: all 0.3s ease;
         }
 
         .info-item {
@@ -114,19 +231,20 @@
 
         .info-label {
             width: 100px;
-            color: rgba(255, 255, 255, 0.6);
+            color: var(--text-secondary);
             font-size: 14px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
 
         .info-value {
-            color: rgba(255, 255, 255, 0.8);
+            color: var(--text-color);
             font-family: 'SF Mono', 'Consolas', monospace;
             font-size: 14px;
-            background: rgba(255, 255, 255, 0.05);
+            background: var(--container-bg);
             padding: 4px 8px;
             border-radius: 4px;
+            transition: all 0.3s ease;
         }
 
         @media (max-width: 640px) {
@@ -147,7 +265,11 @@
         <div class="header">
             <div class="icon-wrapper">
                 <svg viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M12 3L4 7v5c0 5.1 3.45 9.8 8 11 4.55-1.2 8-5.9 8-11V7l-8-4zm0 1.3l6.5 3.25v4.45c0 4.35-2.85 8.35-6.5 9.4-3.65-1.05-6.5-5.05-6.5-9.4V7.55L12 4.3z" fill="currentColor"/>
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
+                    <path d="M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M12 8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M16 8L8 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+                    <path d="M8 8l8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
                 </svg>
             </div>
             <div class="title-group">
@@ -160,12 +282,22 @@
             Your access has been temporarily rate limited due to exceeding the allowed number of requests. Please wait a moment before trying again.
         </p>
 
+        <div class="retry-section">
+            <button class="retry-button" onclick="retryConnection()" id="retryBtn" aria-label="Retry request">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4 12a8 8 0 0 1 8-8V2.5L16 6l-4 3.5V8a6 6 0 1 0 6 6h1.5a7.5 7.5 0 1 1-7.5-7.5z" fill="currentColor"/>
+                </svg>
+                <span id="retryText">Try Again</span>
+            </button>
+            <span class="countdown-text" id="countdownText"></span>
+        </div>
+
         <div class="retry-badge">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8z" fill="currentColor"/>
                 <path d="M12.5 7H11v6l5.2 3.2.8-1.3-4.5-2.7V7z" fill="currentColor"/>
             </svg>
-            Please try again in a few minutes
+            Rate limit will reset automatically
         </div>
 
         <div class="error-box">
@@ -183,5 +315,119 @@
             </div>
         </div>
     </div>
+
+    <!-- Theme toggle button -->
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark/light mode" id="themeToggle">
+        <svg id="lightIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3V1M12 23v-2M4.22 4.22l-1.42-1.42M21.2 21.2l-1.42-1.42M1 12h2M21 12h2M4.22 19.78l-1.42 1.42M21.2 2.8l-1.42 1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" fill="none"/>
+        </svg>
+        <svg id="darkIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" fill="currentColor"/>
+        </svg>
+    </button>
+
+    <script>
+        // Theme management
+        function getPreferredTheme() {
+            const stored = localStorage.getItem('theme');
+            if (stored) return stored;
+            return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            
+            const lightIcon = document.getElementById('lightIcon');
+            const darkIcon = document.getElementById('darkIcon');
+            
+            if (theme === 'light') {
+                lightIcon.style.display = 'none';
+                darkIcon.style.display = 'block';
+            } else {
+                lightIcon.style.display = 'block';
+                darkIcon.style.display = 'none';
+            }
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            setTheme(current === 'dark' ? 'light' : 'dark');
+        }
+
+        // Retry functionality with countdown
+        let retryCount = 0;
+        const maxRetries = 5;
+        const baseDelay = 30; // seconds for rate limiting
+
+        function retryConnection() {
+            const btn = document.getElementById('retryBtn');
+            const text = document.getElementById('retryText');
+            const countdown = document.getElementById('countdownText');
+            
+            if (retryCount >= maxRetries) {
+                btn.disabled = true;
+                text.textContent = 'Rate limit active';
+                countdown.textContent = 'Please wait for automatic reset';
+                return;
+            }
+            
+            btn.disabled = true;
+            retryCount++;
+            
+            // Simulate retry attempt
+            text.textContent = 'Checking rate limit...';
+            countdown.textContent = '';
+            
+            setTimeout(() => {
+                // Simulate continued rate limiting
+                const delay = baseDelay + (retryCount * 15); // Increasing delay
+                startCountdown(delay);
+            }, 2000);
+        }
+
+        function startCountdown(seconds) {
+            const btn = document.getElementById('retryBtn');
+            const text = document.getElementById('retryText');
+            const countdown = document.getElementById('countdownText');
+            
+            let remaining = seconds;
+            text.textContent = 'Try Again';
+            
+            const timer = setInterval(() => {
+                countdown.textContent = `Retry available in ${remaining}s`;
+                remaining--;
+                
+                if (remaining < 0) {
+                    clearInterval(timer);
+                    btn.disabled = false;
+                    countdown.textContent = '';
+                }
+            }, 1000);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 't' && e.altKey) {
+                e.preventDefault();
+                toggleTheme();
+            }
+            
+            if (e.key === 'r' && e.altKey) {
+                e.preventDefault();
+                const retryBtn = document.getElementById('retryBtn');
+                if (!retryBtn.disabled) {
+                    retryConnection();
+                }
+            }
+        });
+
+        // Initialize theme on page load
+        setTheme(getPreferredTheme());
+        
+        // Start initial countdown
+        startCountdown(baseDelay);
+    </script>
 </body>
 </html>
