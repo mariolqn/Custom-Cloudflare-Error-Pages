@@ -10,6 +10,11 @@
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
     <meta name="theme-color" content="#000000">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none';">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <meta http-equiv="X-XSS-Protection" content="1; mode=block">
     <style>
         * {
             margin: 0;
@@ -293,6 +298,47 @@
                 margin-bottom: 4px;
             }
         }
+
+        /* Tablet styles */
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .container {
+                max-width: 700px;
+                padding: 32px;
+            }
+
+            .error-title {
+                font-size: 28px;
+            }
+
+            .error-icon {
+                width: 44px;
+                height: 44px;
+            }
+
+            .theme-toggle {
+                top: 16px;
+                right: 16px;
+                width: 44px;
+                height: 44px;
+            }
+
+            .retry-section {
+                gap: 14px;
+            }
+
+            .retry-button {
+                padding: 11px 22px;
+                font-size: 13.5px;
+            }
+
+            .info-section {
+                padding: 20px;
+            }
+
+            .error-description {
+                font-size: 15.5px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -354,6 +400,119 @@
     </button>
 
     <script>
+        // Analytics and error tracking
+        function trackError(errorType, details) {
+            try {
+                // Send to error tracking service (placeholder)
+                const errorData = {
+                    type: errorType,
+                    details: details,
+                    timestamp: new Date().toISOString(),
+                    userAgent: navigator.userAgent,
+                    url: window.location.href,
+                    rayId: document.querySelector('.info-value') ? document.querySelector('.info-value').textContent : 'unknown'
+                };
+                
+                // In production, this would send to your analytics service
+                console.log('Error tracked:', errorData);
+                
+                // Store locally for offline situations
+                localStorage.setItem('lastError', JSON.stringify(errorData));
+            } catch (e) {
+                console.error('Failed to track error:', e);
+            }
+        }
+
+        // Offline detection
+        function handleOfflineStatus() {
+            const container = document.querySelector('.container');
+            const isOffline = !navigator.onLine;
+            
+            if (isOffline) {
+                if (!document.querySelector('.offline-notice')) {
+                    const offlineNotice = document.createElement('div');
+                    offlineNotice.className = 'offline-notice';
+                    offlineNotice.style.cssText = `
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        right: 0;
+                        background: #ff4655;
+                        color: white;
+                        padding: 8px 16px;
+                        text-align: center;
+                        font-size: 14px;
+                        z-index: 10000;
+                        transform: translateY(-100%);
+                        transition: transform 0.3s ease;
+                    `;
+                    offlineNotice.innerHTML = '⚠️ You are currently offline. Some features may not work.';
+                    offlineNotice.setAttribute('role', 'alert');
+                    offlineNotice.setAttribute('aria-live', 'assertive');
+                    document.body.appendChild(offlineNotice);
+                    
+                    // Animate in
+                    setTimeout(() => {
+                        offlineNotice.style.transform = 'translateY(0)';
+                    }, 100);
+                }
+            } else {
+                const offlineNotice = document.querySelector('.offline-notice');
+                if (offlineNotice) {
+                    offlineNotice.style.transform = 'translateY(-100%)';
+                    setTimeout(() => offlineNotice.remove(), 300);
+                }
+            }
+        }
+
+        // Enhanced accessibility
+        function enhanceAccessibility() {
+            // Add skip link
+            const skipLink = document.createElement('a');
+            skipLink.href = '#main-content';
+            skipLink.textContent = 'Skip to main content';
+            skipLink.style.cssText = `
+                position: absolute;
+                top: -40px;
+                left: 6px;
+                background: var(--accent-color);
+                color: white;
+                padding: 8px;
+                text-decoration: none;
+                border-radius: 4px;
+                z-index: 10001;
+                transition: top 0.3s;
+            `;
+            skipLink.addEventListener('focus', () => skipLink.style.top = '6px');
+            skipLink.addEventListener('blur', () => skipLink.style.top = '-40px');
+            document.body.insertBefore(skipLink, document.body.firstChild);
+
+            // Add main content landmark
+            const container = document.querySelector('.container');
+            container.setAttribute('id', 'main-content');
+            container.setAttribute('role', 'main');
+            container.setAttribute('aria-labelledby', 'error-title');
+
+            // Enhance error title
+            const errorTitle = document.querySelector('.error-title');
+            errorTitle.setAttribute('id', 'error-title');
+
+            // Add description to retry button
+            const retryBtn = document.getElementById('retryBtn');
+            retryBtn.setAttribute('aria-describedby', 'retry-description');
+            
+            const retryDescription = document.createElement('span');
+            retryDescription.id = 'retry-description';
+            retryDescription.className = 'sr-only';
+            retryDescription.textContent = 'Attempt to resolve the DNS error again';
+            retryBtn.appendChild(retryDescription);
+
+            // Screen reader only class
+            const style = document.createElement('style');
+            style.textContent = '.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }';
+            document.head.appendChild(style);
+        }
+
         // Theme management
         function getPreferredTheme() {
             const stored = localStorage.getItem('theme');
@@ -375,6 +534,9 @@
                 lightIcon.style.display = 'block';
                 darkIcon.style.display = 'none';
             }
+
+            // Track theme change
+            trackError('theme_change', { theme: theme });
         }
 
         function toggleTheme() {
@@ -392,10 +554,17 @@
             const text = document.getElementById('retryText');
             const countdown = document.getElementById('countdownText');
             
+            // Track retry attempt
+            trackError('dns_retry_attempt', { 
+                attempt: retryCount + 1, 
+                maxRetries: maxRetries 
+            });
+            
             if (retryCount >= maxRetries) {
                 btn.disabled = true;
                 text.textContent = 'Max retries reached';
                 countdown.textContent = 'Please check your DNS settings';
+                trackError('dns_max_retries_reached', { totalAttempts: retryCount });
                 return;
             }
             
@@ -423,15 +592,21 @@
             
             const timer = setInterval(() => {
                 countdown.textContent = `Retry available in ${remaining}s`;
+                countdown.setAttribute('aria-live', 'polite');
                 remaining--;
                 
                 if (remaining < 0) {
                     clearInterval(timer);
                     btn.disabled = false;
                     countdown.textContent = '';
+                    countdown.removeAttribute('aria-live');
                 }
             }, 1000);
         }
+
+        // Event listeners
+        window.addEventListener('online', handleOfflineStatus);
+        window.addEventListener('offline', handleOfflineStatus);
 
         // Keyboard navigation
         document.addEventListener('keydown', function(e) {
@@ -449,11 +624,21 @@
             }
         });
 
-        // Initialize theme on page load
-        setTheme(getPreferredTheme());
-        
-        // Start initial countdown
-        startCountdown(baseDelay);
+        // Page load error tracking
+        window.addEventListener('load', function() {
+            trackError('dns_error_page_loaded', { 
+                loadTime: performance.now(),
+                referrer: document.referrer 
+            });
+        });
+
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', function() {
+            enhanceAccessibility();
+            handleOfflineStatus();
+            setTheme(getPreferredTheme());
+            startCountdown(baseDelay);
+        });
     </script>
 </body>
 </html>

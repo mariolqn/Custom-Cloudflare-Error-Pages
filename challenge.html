@@ -4,6 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Security Check</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff4655'%3E%3Cpath d='M12 2L4 6v4c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-8-4z' stroke='currentColor' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+    <meta property="og:title" content="Security Check - Please Complete Verification">
+    <meta property="og:description" content="Please complete the security check to access the site. This helps protect against automated access.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#000000">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none';">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <meta http-equiv="X-XSS-Protection" content="1; mode=block">
     <style>
         * {
             margin: 0;
@@ -11,29 +22,88 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --container-bg: rgba(255, 255, 255, 0.05);
+            --info-bg: rgba(255, 255, 255, 0.08);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent-color: #ff4655;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --text-secondary: rgba(0, 0, 0, 0.7);
+            --container-bg: rgba(0, 0, 0, 0.05);
+            --info-bg: rgba(0, 0, 0, 0.08);
+            --border-color: rgba(0, 0, 0, 0.1);
+            --accent-color: #ff4655;
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             line-height: 1.6;
-            color: #ffffff;
-            background-color: #000000;
+            color: var(--text-color);
+            background-color: var(--bg-color);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             padding: 20px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Theme toggle button */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 12px;
+            background: var(--container-bg);
+            color: var(--text-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+
+        .theme-toggle:hover {
+            background: var(--info-bg);
+            transform: scale(1.05);
+        }
+
+        .theme-toggle:focus {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+
+        .theme-toggle svg {
+            width: 20px;
+            height: 20px;
+            transition: transform 0.3s ease;
         }
 
         .container {
             max-width: 800px;
             margin: 0 auto;
-            background: rgba(255, 255, 255, 0.05);
+            background: var(--container-bg);
             border-radius: 16px;
             -webkit-backdrop-filter: blur(10px);
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
             padding: 40px;
             position: relative;
             overflow: hidden;
+            transition: all 0.3s ease;
         }
 
         .challenge-box {
@@ -52,8 +122,57 @@
             width: 48px;
             height: 48px;
             margin-right: 20px;
-            color: #ff4655;
+            color: var(--accent-color);
             animation: pulse 2s infinite;
+        }
+
+        /* Retry button styles */
+        .retry-section {
+            margin: 24px 0;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .retry-button {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .retry-button:hover:not(:disabled) {
+            background: #e63946;
+            transform: translateY(-1px);
+        }
+
+        .retry-button:focus {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+
+        .retry-button:disabled {
+            background: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .retry-button svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .countdown-text {
+            color: var(--text-secondary);
+            font-size: 14px;
         }
 
         @keyframes pulse {
@@ -65,31 +184,33 @@
         .title {
             font-size: 32px;
             font-weight: 700;
-            color: #ffffff;
+            color: var(--text-color);
             letter-spacing: -0.5px;
         }
 
         .description {
-            color: rgba(255, 255, 255, 0.7);
+            color: var(--text-secondary);
             font-size: 16px;
             line-height: 1.7;
             margin-bottom: 32px;
         }
 
         .captcha-container {
-            background: rgba(255, 255, 255, 0.08);
+            background: var(--info-bg);
             border-radius: 12px;
             padding: 24px;
             margin: 32px 0;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
         }
 
         .info-section {
-            background: rgba(255, 255, 255, 0.08);
+            background: var(--info-bg);
             border-radius: 12px;
             padding: 24px;
             margin: 32px 0;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
         }
 
         .info-item {
@@ -105,19 +226,20 @@
         .info-label {
             font-weight: 500;
             width: 120px;
-            color: rgba(255, 255, 255, 0.7);
+            color: var(--text-secondary);
             font-size: 14px;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
 
         .info-value {
-            color: #ffffff;
+            color: var(--text-color);
             font-family: 'SF Mono', 'Consolas', monospace;
-            background: rgba(255, 255, 255, 0.05);
+            background: var(--container-bg);
             padding: 4px 12px;
             border-radius: 6px;
             font-size: 14px;
+            transition: all 0.3s ease;
         }
 
         .gradient-accent {
@@ -136,6 +258,46 @@
             0% { transform: translatey(0px); }
             50% { transform: translatey(-20px); }
             100% { transform: translatey(0px); }
+        }
+
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .container {
+                max-width: 700px;
+                padding: 32px;
+            }
+
+            .title {
+                font-size: 28px;
+            }
+
+            .security-icon {
+                width: 44px;
+                height: 44px;
+            }
+
+            .theme-toggle {
+                top: 16px;
+                right: 16px;
+                width: 44px;
+                height: 44px;
+            }
+
+            .retry-section {
+                gap: 14px;
+            }
+
+            .retry-button {
+                padding: 11px 22px;
+                font-size: 13.5px;
+            }
+
+            .captcha-container, .info-section {
+                padding: 20px;
+            }
+
+            .description {
+                font-size: 15.5px;
+            }
         }
 
         @media (max-width: 640px) {
@@ -187,6 +349,16 @@
                 Please complete the security check to access the site. This helps protect against automated access.
             </p>
 
+            <div class="retry-section">
+                <button class="retry-button" onclick="retryChallenge()" id="retryBtn" aria-label="Retry security challenge">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 12a8 8 0 0 1 8-8V2.5L16 6l-4 3.5V8a6 6 0 1 0 6 6h1.5a7.5 7.5 0 1 1-7.5-7.5z" fill="currentColor"/>
+                    </svg>
+                    <span id="retryText">Retry Challenge</span>
+                </button>
+                <span class="countdown-text" id="countdownText"></span>
+            </div>
+
             <div class="captcha-container">
                 ::CAPTCHA_BOX::
             </div>
@@ -203,5 +375,243 @@
             </div>
         </div>
     </div>
+
+    <!-- Theme toggle button -->
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark/light mode" id="themeToggle">
+        <svg id="lightIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3V1M12 23v-2M4.22 4.22l-1.42-1.42M21.2 21.2l-1.42-1.42M1 12h2M21 12h2M4.22 19.78l-1.42 1.42M21.2 2.8l-1.42 1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" fill="none"/>
+        </svg>
+        <svg id="darkIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" fill="currentColor"/>
+        </svg>
+    </button>
+
+    <script>
+        // Analytics and error tracking
+        function trackError(errorType, details) {
+            try {
+                const errorData = {
+                    type: errorType,
+                    details: details,
+                    timestamp: new Date().toISOString(),
+                    userAgent: navigator.userAgent,
+                    url: window.location.href,
+                    rayId: document.querySelector('.info-value') ? document.querySelector('.info-value').textContent : 'unknown'
+                };
+                
+                console.log('Error tracked:', errorData);
+                localStorage.setItem('lastError', JSON.stringify(errorData));
+            } catch (e) {
+                console.error('Failed to track error:', e);
+            }
+        }
+
+        // Offline detection
+        function handleOfflineStatus() {
+            const isOffline = !navigator.onLine;
+            
+            if (isOffline) {
+                if (!document.querySelector('.offline-notice')) {
+                    const offlineNotice = document.createElement('div');
+                    offlineNotice.className = 'offline-notice';
+                    offlineNotice.style.cssText = `
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        right: 0;
+                        background: #ff4655;
+                        color: white;
+                        padding: 8px 16px;
+                        text-align: center;
+                        font-size: 14px;
+                        z-index: 10000;
+                        transform: translateY(-100%);
+                        transition: transform 0.3s ease;
+                    `;
+                    offlineNotice.innerHTML = '⚠️ You are currently offline. Security challenges cannot be completed.';
+                    offlineNotice.setAttribute('role', 'alert');
+                    offlineNotice.setAttribute('aria-live', 'assertive');
+                    document.body.appendChild(offlineNotice);
+                    
+                    setTimeout(() => offlineNotice.style.transform = 'translateY(0)', 100);
+                }
+            } else {
+                const offlineNotice = document.querySelector('.offline-notice');
+                if (offlineNotice) {
+                    offlineNotice.style.transform = 'translateY(-100%)';
+                    setTimeout(() => offlineNotice.remove(), 300);
+                }
+            }
+        }
+
+        // Enhanced accessibility
+        function enhanceAccessibility() {
+            const skipLink = document.createElement('a');
+            skipLink.href = '#main-content';
+            skipLink.textContent = 'Skip to main content';
+            skipLink.style.cssText = `
+                position: absolute;
+                top: -40px;
+                left: 6px;
+                background: var(--accent-color);
+                color: white;
+                padding: 8px;
+                text-decoration: none;
+                border-radius: 4px;
+                z-index: 10001;
+                transition: top 0.3s;
+            `;
+            skipLink.addEventListener('focus', () => skipLink.style.top = '6px');
+            skipLink.addEventListener('blur', () => skipLink.style.top = '-40px');
+            document.body.insertBefore(skipLink, document.body.firstChild);
+
+            const container = document.querySelector('.container');
+            container.setAttribute('id', 'main-content');
+            container.setAttribute('role', 'main');
+            container.setAttribute('aria-labelledby', 'challenge-title');
+
+            const title = document.querySelector('.title');
+            title.setAttribute('id', 'challenge-title');
+
+            const retryBtn = document.getElementById('retryBtn');
+            retryBtn.setAttribute('aria-describedby', 'retry-description');
+            
+            const retryDescription = document.createElement('span');
+            retryDescription.id = 'retry-description';
+            retryDescription.className = 'sr-only';
+            retryDescription.textContent = 'Reload the security challenge if it failed to complete';
+            retryBtn.appendChild(retryDescription);
+
+            const captchaContainer = document.querySelector('.captcha-container');
+            captchaContainer.setAttribute('role', 'group');
+            captchaContainer.setAttribute('aria-label', 'Security challenge area');
+
+            const style = document.createElement('style');
+            style.textContent = '.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }';
+            document.head.appendChild(style);
+        }
+
+        // Theme management
+        function getPreferredTheme() {
+            const stored = localStorage.getItem('theme');
+            if (stored) return stored;
+            return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            
+            const lightIcon = document.getElementById('lightIcon');
+            const darkIcon = document.getElementById('darkIcon');
+            
+            if (theme === 'light') {
+                lightIcon.style.display = 'none';
+                darkIcon.style.display = 'block';
+            } else {
+                lightIcon.style.display = 'block';
+                darkIcon.style.display = 'none';
+            }
+
+            trackError('theme_change', { theme: theme });
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            setTheme(current === 'dark' ? 'light' : 'dark');
+        }
+
+        // Challenge retry functionality
+        let retryCount = 0;
+        const maxRetries = 3;
+        const baseDelay = 15; // seconds for security challenges
+
+        function retryChallenge() {
+            const btn = document.getElementById('retryBtn');
+            const text = document.getElementById('retryText');
+            const countdown = document.getElementById('countdownText');
+            
+            trackError('security_challenge_retry_attempt', { 
+                attempt: retryCount + 1, 
+                maxRetries: maxRetries 
+            });
+            
+            if (retryCount >= maxRetries) {
+                btn.disabled = true;
+                text.textContent = 'Challenge limit reached';
+                countdown.textContent = 'Please contact support';
+                trackError('challenge_max_retries_reached', { totalAttempts: retryCount });
+                return;
+            }
+            
+            btn.disabled = true;
+            retryCount++;
+            
+            text.textContent = 'Loading challenge...';
+            countdown.textContent = '';
+            
+            setTimeout(() => {
+                const delay = baseDelay * retryCount;
+                startCountdown(delay);
+            }, 3000);
+        }
+
+        function startCountdown(seconds) {
+            const btn = document.getElementById('retryBtn');
+            const text = document.getElementById('retryText');
+            const countdown = document.getElementById('countdownText');
+            
+            let remaining = seconds;
+            text.textContent = 'Retry Challenge';
+            
+            const timer = setInterval(() => {
+                countdown.textContent = `Next attempt in ${remaining}s`;
+                countdown.setAttribute('aria-live', 'polite');
+                remaining--;
+                
+                if (remaining < 0) {
+                    clearInterval(timer);
+                    btn.disabled = false;
+                    countdown.textContent = '';
+                    countdown.removeAttribute('aria-live');
+                }
+            }, 1000);
+        }
+
+        // Event listeners
+        window.addEventListener('online', handleOfflineStatus);
+        window.addEventListener('offline', handleOfflineStatus);
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 't' && e.altKey) {
+                e.preventDefault();
+                toggleTheme();
+            }
+            
+            if (e.key === 'r' && e.altKey) {
+                e.preventDefault();
+                const retryBtn = document.getElementById('retryBtn');
+                if (!retryBtn.disabled) {
+                    retryChallenge();
+                }
+            }
+        });
+
+        window.addEventListener('load', function() {
+            trackError('security_challenge_page_loaded', { 
+                loadTime: performance.now(),
+                referrer: document.referrer 
+            });
+        });
+
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', function() {
+            enhanceAccessibility();
+            handleOfflineStatus();
+            setTheme(getPreferredTheme());
+            startCountdown(baseDelay);
+        });
+    </script>
 </body>
 </html>
