@@ -3,7 +3,7 @@ node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-package-lock.json
+*.tsbuildinfo
 
 # Test Results
 test-results/
@@ -12,6 +12,7 @@ reports/
 playwright-report/
 lighthouse-report/
 coverage/
+sbom.json
 
 # Playwright
 playwright/.cache/
@@ -22,6 +23,7 @@ screenshots/
 videos/
 traces/
 *.png
+!tests/baselines/*.png
 *.jpg
 *.jpeg
 *.mp4
@@ -30,8 +32,8 @@ traces/
 # Temporary files
 sitemap.txt
 .env
-.env.local
-.env.test
+.env.*
+!.env.example
 
 # Operating System
 .DS_Store
@@ -85,4 +87,4 @@ secrets/
 .lighthouseci/
 
 # Lighthouse Reports
-localhost_*.report.html 
+localhost_*.report.html

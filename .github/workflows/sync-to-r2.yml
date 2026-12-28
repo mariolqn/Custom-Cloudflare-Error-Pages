@@ -1,61 +1,51 @@
-name: 🚀 Sync HTML files to R2
+name: Sync HTML files to R2
 
 on:
-  workflow_run:
-    workflows: ["🧪 Comprehensive Testing Suite"]
-    types: [completed]
+  push:
     branches: [main]
-  workflow_dispatch: # Allows manual triggering
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: r2-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  sync-to-r2:
+  test:
+    uses: ./.github/workflows/comprehensive-testing.yml
+
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # Only run if the comprehensive testing workflow succeeded
-    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
-    
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-      
-    - name: Verify comprehensive testing passed
-      if: github.event_name == 'workflow_run'
-      run: |
-        echo "🧪 Comprehensive testing workflow completed successfully!"
-        echo "✅ All tests passed - proceeding with R2 sync"
-        echo "Triggered by: ${{ github.event.workflow_run.head_commit.message }}"
-        
-    - name: Configure AWS CLI for R2
-      run: |
-        # Configure AWS CLI with R2 credentials (no STS validation needed)
-        aws configure set aws_access_key_id "${{ secrets.R2_ACCESS_KEY_ID }}"
-        aws configure set aws_secret_access_key "${{ secrets.R2_SECRET_ACCESS_KEY }}"
-        aws configure set region us-east-1  # Dummy region for R2
-        aws configure set output json
-        
-    - name: Sync HTML files to R2 bucket
-      run: |
-        # Sync only HTML files to the R2 bucket
-        echo "🚀 Starting HTML files sync to R2..."
-        for file in *.html; do
-          if [ -f "$file" ]; then
-            echo "📤 Uploading $file to R2 bucket..."
-            aws s3 cp "$file" "s3://${{ secrets.R2_BUCKET_NAME }}/$file" \
-              --endpoint-url https://${{ secrets.R2_ENDPOINT }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check that the tested commit is still current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - name: Upload and compare the nine standalone pages
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push && -z "$R2_ENDPOINT$R2_BUCKET_NAME$AWS_ACCESS_KEY_ID$AWS_SECRET_ACCESS_KEY" ]]; then
+            echo 'R2 publishing is not configured. Download the cloudflare-error-pages artifact to publish manually.'
+            exit 0
           fi
-        done
-        
-        echo "✅ HTML files sync completed successfully!"
-        
-    - name: Verify sync
-      run: |
-        echo "📋 Listing files in R2 bucket:"
-        aws s3 ls "s3://${{ secrets.R2_BUCKET_NAME }}/" \
-          --endpoint-url https://${{ secrets.R2_ENDPOINT }}
-          
-    - name: Report sync status
-      run: |
-        echo "🎉 Deployment Summary:"
-        echo "├── Trigger: Comprehensive testing passed"
-        echo "├── Branch: ${{ github.ref_name }}"
-        echo "├── Commit: ${{ github.sha }}"
-        echo "└── Status: Successfully synced to R2" 
+          node scripts/sync-r2.ts

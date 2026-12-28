@@ -1,41 +1,44 @@
 {
-  "name": "cloudflare-error-pages-testing",
+  "name": "custom-cloudflare-error-pages",
   "version": "1.0.0",
-  "description": "Comprehensive testing suite for Cloudflare custom error pages",
+  "private": true,
+  "type": "module",
+  "description": "Standalone Cloudflare error and challenge pages with an offline preview.",
   "scripts": {
-    "test": "npm run test:validation && npm run test:accessibility && npm run test:performance && npm run test:security && npm run test:visual",
-    "test:validation": "html-validate *.html && echo 'HTML validation completed'",
-    "test:accessibility": "pa11y-ci --sitemap http://localhost:8080/sitemap.txt",
-    "test:performance": "lighthouse-ci autorun",
-    "test:security": "node scripts/security-audit.js",
-    "test:visual": "playwright test tests/visual/",
-    "test:cross-browser": "playwright test tests/cross-browser.spec.js",
-    "serve": "python3 -m http.server 8080",
-    "generate-sitemap": "node scripts/generate-sitemap.js"
+    "build": "node scripts/build.ts",
+    "build:check": "node scripts/build.ts --check",
+    "dev": "npm run build && npm run serve",
+    "serve": "node scripts/serve.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write . && npm run build",
+    "test": "npm run test:static && npm run test:browser",
+    "test:static": "npm run build:check && npm run typecheck && npm run lint && npm run test:validation && npm run test:unit",
+    "test:unit": "vitest run --coverage",
+    "test:validation": "html-validate '*.html'",
+    "test:security": "vitest run tests/sync-r2.test.ts tests/templates.test.ts",
+    "test:performance": "vitest run -t 'transfer budget'",
+    "test:browser": "playwright test --project=chromium",
+    "test:cross-browser": "playwright test",
+    "test:accessibility": "playwright test --project=chromium --grep @a11y",
+    "test:visual": "playwright test --project=chromium --grep @visual"
   },
   "devDependencies": {
-    "@axe-core/cli": "^4.8.2",
-    "@lhci/cli": "^0.12.0",
-    "@playwright/test": "^1.40.0",
-    "html-validate": "^8.7.0",
-    "lighthouse": "^11.3.0",
-    "pa11y": "^7.0.0",
-    "pa11y-ci": "^3.0.1",
-    "playwright": "^1.40.0",
-    "retire": "^4.0.0"
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@fontsource-variable/geist": "6.0.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "html-validate": "11.30.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
   },
   "engines": {
-    "node": ">=16.0.0"
+    "node": ">=24.12"
   },
-  "keywords": [
-    "cloudflare",
-    "error-pages",
-    "accessibility",
-    "performance",
-    "testing",
-    "qa",
-    "validation"
-  ],
-  "author": "Your Team",
   "license": "MIT"
-} 
+}
