@@ -1,25 +1,24 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import ts from 'typescript';
+import { build } from 'rolldown';
 import { pages } from '../src/pages.ts';
 import { render } from '../src/render.ts';
 
-function script(file: string) {
-  return ts.transpileModule(readFileSync(file, 'utf8'), {
-    compilerOptions: {
-      target: ts.ScriptTarget.ES2022,
-      module: ts.ModuleKind.None,
-      moduleDetection: ts.ModuleDetectionKind.Legacy,
-      newLine: ts.NewLineKind.LineFeed,
-      removeComments: true,
-    },
-  }).outputText;
+async function script(input: string) {
+  const { output } = await build({
+    input,
+    write: false,
+    platform: 'browser',
+    preserveEntrySignatures: false,
+    output: { format: 'iife', minify: true },
+  });
+  return output[0].code;
 }
 
 const fontRoot = 'node_modules/@fontsource-variable/geist';
 const assets = {
   css: readFileSync('src/style.css', 'utf8'),
-  script: script('src/browser.ts'),
-  previewScript: script('src/preview.ts'),
+  script: await script('src/browser.ts'),
+  previewScript: await script('src/preview.ts'),
   font: readFileSync(`${fontRoot}/files/geist-latin-wght-normal.woff2`, 'base64'),
   license: readFileSync(`${fontRoot}/LICENSE`, 'utf8').trim(),
 };

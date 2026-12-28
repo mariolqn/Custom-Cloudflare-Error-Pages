@@ -360,7 +360,7 @@ main {
   height: 0.45rem;
   border-radius: 50%;
 }
-.message > h1 {
+.summary > h1 {
   font-size: clamp(3.15rem, 5.4vw, 5rem);
   font-weight: 620;
   line-height: 1.04;
@@ -433,7 +433,7 @@ main {
   font-size: 0.95rem;
   max-width: 27rem;
   margin-block: 1.25rem;
-  border-left: 2px solid var(--border);
+  border-left: 2px solid var(--accent);
   padding-left: 1rem;
   overflow-wrap: anywhere;
 }
@@ -567,6 +567,7 @@ code {
   transform: translateX(-50%);
   width: max-content;
   max-width: 90vw;
+  pointer-events: none;
   font-size: 0.9rem;
   background: var(--ink);
   color: var(--paper);
@@ -617,6 +618,24 @@ code {
   }
 }
 
+/* Let diagnostics use the space below the buttons before moving the message. */
+@media (width > 53rem) {
+  .message {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .message::before {
+    content: '';
+  }
+  .message::before,
+  .support {
+    flex: 1 1 0px;
+  }
+  .details {
+    margin-bottom: 0;
+  }
+}
 @media (max-width: 67rem) {
   body {
     padding-inline: 5vw;
@@ -659,7 +678,7 @@ code {
     text-align: center;
     max-width: 31rem;
   }
-  .message > h1 {
+  .summary > h1 {
     font-size: clamp(2.65rem, 8vw, 3.4rem);
     margin-block: 1.05rem 0.9rem;
   }
@@ -794,11 +813,14 @@ code {
   <div role="alert" class="offline" hidden>You’re offline. Check your connection before trying again.</div>
   <main id="main" tabindex="-1">
     <section class="message" data-page="js-challenge" aria-labelledby="title-js-challenge">
-  <p class="badge">Verification</p>
-  <h1 id="title-js-challenge">Checking your browser</h1>
-  <p class="description">Keep this page open while Cloudflare verifies your browser. You’ll continue automatically when the check is complete.</p>
-  <noscript><p class="notice">Enable JavaScript and cookies, then reload this page to continue.</p></noscript>
-  <div class="widget">::CF_WIDGET_BOX::</div>
+  <div class="summary">
+    <p class="badge">Verification</p>
+    <h1 id="title-js-challenge">Checking your browser</h1>
+    <p class="description">Keep this page open while Cloudflare verifies your browser. You’ll continue automatically when the check is complete.</p>
+    <noscript><p class="notice">Enable JavaScript and cookies, then reload this page to continue.</p></noscript>
+    <div class="widget">::CF_WIDGET_BOX::</div>
+  </div>
+  <div class="support"></div>
 </section>
 <svg class="scene" viewBox="0 0 680 540" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" data-art="browser">
   <defs>
@@ -942,116 +964,6 @@ code {
   </footer>
   <p role="status" class="feedback"></p>
 
-  <script>
-(() => {
-"use strict";
-const root = document.documentElement;
-const theme = document.querySelector('.theme');
-const preference = matchMedia('(prefers-color-scheme: dark)');
-const themeKey = 'cf-error-pages:theme';
-const offline = document.querySelector('.offline');
-const ray = document.querySelector('.ray code');
-const feedback = document.querySelector('.feedback');
-let manualTheme = false;
-let dismiss;
-function setTheme(dark) {
-    root.dataset.theme = dark ? 'dark' : 'light';
-    theme.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-}
-function updateConnection() {
-    offline.hidden = navigator.onLine;
-}
-function notifyVisitor(message) {
-    feedback.textContent = message;
-    window.clearTimeout(dismiss);
-    dismiss = window.setTimeout(() => {
-        feedback.textContent = '';
-    }, 3000);
-}
-async function copyRay() {
-    try {
-        await navigator.clipboard.writeText(ray.textContent.trim());
-        notifyVisitor('Ray ID copied');
-    }
-    catch {
-        const selection = window.getSelection();
-        selection?.selectAllChildren(ray);
-        ray.scrollIntoView({ block: 'nearest' });
-        notifyVisitor('Select and copy the Ray ID manually');
-    }
-}
-function enhancePage() {
-    const more = document.querySelector('.more');
-    const panel = document.querySelector('.details');
-    if (panel && more) {
-        panel.hidden = true;
-        more.hidden = false;
-        more.addEventListener('click', () => {
-            panel.hidden = !panel.hidden;
-            more.setAttribute('aria-expanded', String(!panel.hidden));
-        });
-    }
-    document.querySelectorAll('.actions .copy, .ray .copy').forEach((button) => {
-        button.hidden = false;
-        button.addEventListener('click', copyRay);
-    });
-}
-if (ray.textContent?.trim().startsWith('::')) {
-    document.querySelector('.brand span').textContent = 'Template preview';
-    ray.textContent = '8f32c4a67be91d02';
-    document.querySelector('.ip code').textContent = '192.0.2.42';
-    const widget = document.querySelector('.widget');
-    if (widget?.textContent?.trim().startsWith('::')) {
-        widget.textContent = 'Cloudflare will display the security check here.';
-    }
-    const detailsBox = document.querySelector('.error-box');
-    if (detailsBox?.textContent?.trim().startsWith('::')) {
-        detailsBox.textContent = 'Cloudflare will display the specific error here.';
-    }
-    const region = document.querySelector('.region');
-    if (region?.textContent?.includes('::'))
-        region.textContent = ' · US';
-}
-else if (!document.querySelector('.picker')) {
-    const hostname = window.location.hostname;
-    if (hostname)
-        document.querySelector('.brand span').textContent = hostname;
-}
-const navigationEntry = performance.getEntriesByType('navigation')[0];
-const statusCode = navigationEntry?.responseStatus;
-if (statusCode && statusCode >= 500 && statusCode < 600) {
-    const badge = document.querySelector('[data-page="500"] .badge');
-    if (badge)
-        badge.textContent = `Error ${statusCode}`;
-}
-try {
-    const stored = localStorage.getItem(themeKey);
-    manualTheme = stored === 'dark' || stored === 'light';
-    setTheme(manualTheme ? stored === 'dark' : preference.matches);
-}
-catch {
-    setTheme(preference.matches);
-}
-theme.hidden = false;
-theme.addEventListener('click', () => {
-    manualTheme = true;
-    const dark = root.dataset.theme !== 'dark';
-    setTheme(dark);
-    try {
-        localStorage.setItem(themeKey, dark ? 'dark' : 'light');
-    }
-    catch {
-    }
-});
-preference.addEventListener('change', () => {
-    if (!manualTheme)
-        setTheme(preference.matches);
-});
-window.addEventListener('offline', updateConnection);
-window.addEventListener('online', updateConnection);
-updateConnection();
-enhancePage();
-})();
-</script>
+  <script>(function(){let e=document.documentElement,t=document.querySelector(`.theme`),n=matchMedia(`(prefers-color-scheme: dark)`),r=`cf-error-pages:theme`,i=document.querySelector(`.offline`),a=document.querySelector(`.ray code`),o=document.querySelector(`.ip`),s=document.querySelector(`.feedback`),c=!1,l;function u(n){e.dataset.theme=n?`dark`:`light`,t.setAttribute(`aria-label`,n?`Switch to light mode`:`Switch to dark mode`)}function d(){i.hidden=navigator.onLine}function f(e){s.textContent=e,window.clearTimeout(l),l=window.setTimeout(()=>{s.textContent=``},3e3)}async function p(){try{await navigator.clipboard.writeText(a.textContent.trim()),f(`Ray ID copied`)}catch{window.getSelection()?.selectAllChildren(a),a.scrollIntoView({block:`center`}),f(`Select and copy the Ray ID manually`)}}if(a.textContent?.trim().startsWith(`::`)){document.querySelector(`.brand span`).textContent=`Template preview`,a.textContent=`8f32c4a67be91d02`,document.querySelector(`.ip code`).textContent=`192.0.2.42`;let e=document.querySelector(`.widget`);e?.textContent?.trim().startsWith(`::`)&&(e.textContent=`Cloudflare will display the security check here.`);let t=document.querySelector(`.error-box`);t?.textContent?.trim().startsWith(`::`)&&(t.textContent=`Cloudflare will display the specific error here.`);let n=document.querySelector(`.region`);n?.textContent?.includes(`::`)&&(n.textContent=` · US`)}else if(!document.querySelector(`.picker`)){let e=window.location.hostname;e&&(document.querySelector(`.brand span`).textContent=e)}let m=performance.getEntriesByType(`navigation`)[0]?.responseStatus;if(m&&m>=500&&m<600){let e=document.querySelector(`[data-page="500"] .badge`);e&&(e.textContent=`Error ${m}`)}try{let e=localStorage.getItem(r);c=e===`dark`||e===`light`,u(c?e===`dark`:n.matches)}catch{u(n.matches)}t.hidden=!1,t.addEventListener(`click`,()=>{c=!0;let t=e.dataset.theme!==`dark`;u(t);try{localStorage.setItem(r,t?`dark`:`light`)}catch{}}),n.addEventListener(`change`,()=>{c||u(n.matches)}),o.addEventListener(`keydown`,e=>{e.key===`Escape`&&o.open&&(o.open=!1,o.querySelector(`summary`).focus())}),window.addEventListener(`pagehide`,()=>{o.open=!1}),window.addEventListener(`offline`,d),window.addEventListener(`online`,d),d(),function(){s.textContent=``;let e=document.querySelector(`.actions .more`),t=document.querySelector(`.support > .details`);t&&e&&(t.hidden=!0,e.hidden=!1,e.addEventListener(`click`,()=>{t.hidden=!t.hidden,e.setAttribute(`aria-expanded`,String(!t.hidden)),t.hidden||t.scrollIntoView({block:`nearest`})})),document.querySelectorAll(`.actions .copy, .ray .copy`).forEach(e=>{e.hidden=!1,e.addEventListener(`click`,p)})}()})();</script>
 </body>
 </html>

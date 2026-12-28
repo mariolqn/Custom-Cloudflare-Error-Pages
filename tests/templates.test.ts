@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 import { pages } from '../src/pages.ts';
 import { render } from '../src/render.ts';
@@ -48,13 +49,13 @@ it('includes every case in the offline preview without live Cloudflare tokens', 
 
 describe.each(pages)('$id.html', (page) => {
   const html = readFileSync(`${page.id}.html`, 'utf8');
+  const { document } = new JSDOM(html).window;
   const required = [...requiredTokens[page.id], '::RAY_ID::', '::CLIENT_IP::'].sort();
 
   it('places the exact tokens in the body, once each and outside all scripts', () => {
-    const markup = html
-      .match(/<body>([\s\S]+)<\/body>/)?.[1]
-      ?.replace(/<script>[\s\S]*?<\/script>/g, '');
-    expect(markup?.match(tokenPattern)?.sort()).toEqual(required);
+    const body = document.body.cloneNode(true) as HTMLElement;
+    for (const el of body.querySelectorAll('script, style, noscript')) el.remove();
+    expect(body.textContent.match(tokenPattern)?.sort()).toEqual(required);
     expect(html.match(tokenPattern)?.sort()).toEqual(required);
     expect(html).toMatch(/<head>[\s\S]+<\/head>/);
     expect(html).not.toMatch(/<meta[^>]+referrer|_cf_chl_opt/i);
@@ -92,9 +93,8 @@ describe.each(pages)('$id.html', (page) => {
     if (page.kind === 'challenge') {
       expect(html).not.toMatch(/content-security-policy/i);
     } else {
-      const script = html.match(/<script>([\s\S]+?)<\/script>/)?.[1];
-      if (!script) throw new Error('Missing enhancement script');
-      const digest = createHash('sha256').update(script).digest('base64');
+      expect(document.scripts).toHaveLength(1);
+      const digest = createHash('sha256').update(document.scripts[0]!.text).digest('base64');
       expect(html).toContain(`script-src 'sha256-${digest}';`);
       expect(html).toContain("default-src 'none'");
     }

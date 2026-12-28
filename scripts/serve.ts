@@ -22,8 +22,8 @@ createServer(async (request, response) => {
     return;
   }
 
-  const [path] = request.url?.split('?', 1) ?? [];
-  const file = files.get(path ?? '');
+  const path = request.url?.split('?', 1)[0] ?? '';
+  const file = files.get(path);
   if (!file) {
     response.writeHead(404).end();
     return;

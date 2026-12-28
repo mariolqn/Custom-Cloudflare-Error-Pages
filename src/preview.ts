@@ -1,6 +1,9 @@
+import { enhancePage } from './browser.ts';
+
 // This script and the page picker are included only in index.html.
 const picker = document.querySelector<HTMLDetailsElement>('.picker')!;
 const summary = picker.querySelector('summary')!;
+const links = Array.from(picker.querySelectorAll('a'));
 const main = document.querySelector('main')!;
 const variants = new Map<string, DocumentFragment>();
 const first = document.createDocumentFragment();
@@ -13,7 +16,7 @@ for (const template of document.querySelectorAll<HTMLTemplateElement>('template[
 function previewPage() {
   const key = location.hash.slice(1);
   const selected = variants.has(key) ? key : '500';
-  for (const link of picker.querySelectorAll('a')) {
+  for (const link of links) {
     if (link.dataset.preview === selected) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
@@ -26,7 +29,6 @@ function previewPage() {
   const ip = document.querySelector<HTMLDetailsElement>('.ip')!;
   ip.open = false;
   document.querySelector<HTMLElement>('.region')!.hidden = !selected.startsWith('country-');
-  feedback.textContent = '';
 }
 
 picker.hidden = false;
@@ -54,6 +56,30 @@ document.addEventListener('keydown', (event) => {
     picker.open = false;
     summary.focus();
   }
+});
+picker.addEventListener('keydown', (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const current = links.findIndex((link) => link === document.activeElement);
+  let next: number;
+  switch (event.key) {
+    case 'ArrowDown':
+      next = (current + 1) % links.length;
+      break;
+    case 'ArrowUp':
+      next = current <= 0 ? links.length - 1 : current - 1;
+      break;
+    case 'Home':
+      next = 0;
+      break;
+    case 'End':
+      next = links.length - 1;
+      break;
+    default:
+      return;
+  }
+  event.preventDefault();
+  picker.open = true;
+  links[next]!.focus();
 });
 picker.addEventListener('focusout', (event) => {
   if (event.relatedTarget && !picker.contains(event.relatedTarget as Node)) picker.open = false;

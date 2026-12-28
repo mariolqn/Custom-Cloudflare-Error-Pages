@@ -82,6 +82,8 @@ test('the full server error and request details fit on a short laptop screen', a
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(720);
+  await page.locator('.more').click();
+  await expect(page.locator('.details')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('footer')).toBeInViewport({ ratio: 1 });
 });
 
@@ -95,6 +97,9 @@ for (const [id, theme, width, height] of [
     await page.emulateMedia({ colorScheme: theme });
     await page.goto(`/#${id}`);
     await page.evaluate(() => document.fonts.ready);
-    await expect(page).toHaveScreenshot(`${id}-${theme}.png`, { fullPage: true });
+    // The mobile layouts have distinct font rasterization on Linux and macOS.
+    const name = `${id}-${theme}.png`;
+    const baseline = width === 390 && process.platform === 'linux' ? ['linux', name] : [name];
+    await expect(page).toHaveScreenshot(baseline, { fullPage: true });
   });
 }

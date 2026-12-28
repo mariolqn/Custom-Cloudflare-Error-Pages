@@ -116,6 +116,50 @@ test('keyboard access, Escape and skip link work without losing the selected pre
   await page.keyboard.press('Escape');
   await expect(page.getByRole('navigation')).toBeHidden();
   await expect(page.locator('.picker summary')).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.locator('[data-preview="country-challenge"]')).toBeFocused();
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('[data-preview="429"]')).toBeFocused();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading')).toHaveText('Verify your access');
+  await expect(page.getByRole('navigation')).toBeHidden();
+  await expect(page.locator('main')).toBeFocused();
+});
+
+test('the IP can be hidden with Escape and stays private when returning to the page', async ({
+  page,
+}) => {
+  await page.goto('/country-block.html');
+  const ip = page.locator('.ip summary');
+  await ip.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.ip code')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ip code')).toBeHidden();
+  await expect(ip).toBeFocused();
+  await ip.click();
+  await page.goto('/500.html');
+  await page.goBack();
+  await expect(page.locator('.ip code')).toBeHidden();
+});
+
+test('diagnostics use the space below the buttons and scroll into view on small screens', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const button = page.getByRole('button', { name: 'Error details' });
+  const before = await button.boundingBox();
+  await button.click();
+  await expect(page.locator('.details')).toBeVisible();
+  expect((await button.boundingBox())?.y).toBeCloseTo(before!.y, 0);
+  await button.click();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await button.click();
+  await expect(page.locator('.details')).toBeInViewport({ ratio: 0.98 });
+  await expect(button).toBeInViewport();
 });
 
 test('preview switches all nine cases, resets private details and supports history', async ({

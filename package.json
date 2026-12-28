@@ -15,6 +15,7 @@
     "test": "npm run test:static && npm run test:browser",
     "test:static": "npm run build:check && npm run typecheck && npm run lint && npm run test:validation && npm run test:unit",
     "test:unit": "vitest run --coverage",
+    "coverage": "npm run test:unit",
     "test:validation": "html-validate '*.html'",
     "test:security": "vitest run tests/sync-r2.test.ts tests/templates.test.ts",
     "test:performance": "vitest run -t 'transfer budget'",
@@ -28,17 +29,20 @@
     "@eslint/js": "10.0.1",
     "@fontsource-variable/geist": "6.0.0",
     "@playwright/test": "1.66.1",
+    "@types/jsdom": "30.0.0",
     "@types/node": "24.19.5",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
     "html-validate": "11.30.0",
+    "jsdom": "31.3.0",
     "prettier": "3.10.3",
+    "rolldown": "1.6.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
     "vitest": "5.1.2"
   },
   "engines": {
-    "node": ">=24.12"
+    "node": "^24.15.0 || >=26.0.0"
   },
   "license": "MIT"
 }

@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-He8n/+wkG5q1eALVO6lh7+4LO7itr+QMU+prNwUumOc='; style-src 'unsafe-inline'; font-src data:; img-src data:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-Sw4LA12+lQAEbEufgRgZpQm5kN0IEvaN4iSFcMac2ng='; style-src 'unsafe-inline'; font-src data:; img-src data:">
   <title>Cloudflare error pages</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%0A%20%20%3Cpath%20fill%3D%22%23ff6815%22%20d%3D%22M16.3%202.6a3.7%203.7%200%200%201%203.4%200L34%2010c1.2.6%201.2%202.3%200%202.9l-14.3%207.4a3.7%203.7%200%200%201-3.4%200L2%2012.9C.8%2012.3.8%2010.6%202%2010Z%22%2F%3E%0A%20%20%3Cpath%20fill%3D%22%23ff8431%22%20d%3D%22m1.8%2017.5%202.5-1.3%2011.9%206.2a4%204%200%200%200%203.6%200l11.9-6.2%202.5%201.3c1.1.6%201.1%202%200%202.6l-14.5%207.5a3.7%203.7%200%200%201-3.4%200L1.8%2020.1c-1.1-.6-1.1-2%200-2.6Z%22%2F%3E%0A%20%20%3Cpath%20fill%3D%22%23ffae58%22%20d%3D%22m1.8%2024.7%202.5-1.3%2011.9%206.2a4%204%200%200%200%203.6%200l11.9-6.2%202.5%201.3c1.1.6%201.1%202%200%202.6l-14.5%207.5a3.7%203.7%200%200%201-3.4%200L1.8%2027.3c-1.1-.6-1.1-2%200-2.6Z%22%2F%3E%0A%3C%2Fsvg%3E">
   <style>
@@ -360,7 +360,7 @@ main {
   height: 0.45rem;
   border-radius: 50%;
 }
-.message > h1 {
+.summary > h1 {
   font-size: clamp(3.15rem, 5.4vw, 5rem);
   font-weight: 620;
   line-height: 1.04;
@@ -433,7 +433,7 @@ main {
   font-size: 0.95rem;
   max-width: 27rem;
   margin-block: 1.25rem;
-  border-left: 2px solid var(--border);
+  border-left: 2px solid var(--accent);
   padding-left: 1rem;
   overflow-wrap: anywhere;
 }
@@ -567,6 +567,7 @@ code {
   transform: translateX(-50%);
   width: max-content;
   max-width: 90vw;
+  pointer-events: none;
   font-size: 0.9rem;
   background: var(--ink);
   color: var(--paper);
@@ -617,6 +618,24 @@ code {
   }
 }
 
+/* Let diagnostics use the space below the buttons before moving the message. */
+@media (width > 53rem) {
+  .message {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .message::before {
+    content: '';
+  }
+  .message::before,
+  .support {
+    flex: 1 1 0px;
+  }
+  .details {
+    margin-bottom: 0;
+  }
+}
 @media (max-width: 67rem) {
   body {
     padding-inline: 5vw;
@@ -659,7 +678,7 @@ code {
     text-align: center;
     max-width: 31rem;
   }
-  .message > h1 {
+  .summary > h1 {
     font-size: clamp(2.65rem, 8vw, 3.4rem);
     margin-block: 1.05rem 0.9rem;
   }
@@ -809,17 +828,19 @@ code {
   <div role="alert" class="offline" hidden>You’re offline. Check your connection before trying again.</div>
   <main id="main" tabindex="-1">
     <section class="message" data-page="500" aria-labelledby="title-500">
-  <p class="badge">Error 500</p>
-  <h1 id="title-500">Server error</h1>
-  <p class="description">The server couldn’t complete your request. Please wait a moment and try again.</p>
-  <div class="actions">
+  <div class="summary">
+    <p class="badge">Error 500</p>
+    <h1 id="title-500">Server error</h1>
+    <p class="description">The server couldn’t complete your request. Please wait a moment and try again.</p>
+    <div class="actions">
     <a class="button primary retry" href=""><svg class="icon icon-refresh" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 11a8.5 8.5 0 1 1 2.2 6.7M3.5 4.5V11H10"/></svg>Try again</a>
     <button type="button" class="button secondary more" aria-expanded="false" aria-controls="details-500" hidden>Error details<svg class="icon icon-down" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
-  <div class="details" id="details-500">
-    <div class="error-box">500 · Internal server error</div>
-    <p>If the error continues, contact the site owner. Include the Ray ID below and what you were doing when the error occurred.</p>
   </div>
+  <div class="support"><div class="details" id="details-500">
+    <div class="error-box">500 · Internal server error</div>
+    <p>If this keeps happening, send the site owner the Ray ID below and describe what you were doing.</p>
+  </div></div>
 </section>
 <svg class="scene" viewBox="0 0 680 540" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" data-art="server">
   <defs>
@@ -1017,17 +1038,19 @@ code {
   </footer>
   <p role="status" class="feedback"></p>
   <template data-variant="429"><section class="message" data-page="429" aria-labelledby="title-429">
-  <p class="badge">Error 429</p>
-  <h1 id="title-429">Too many requests</h1>
-  <p class="description">This site received too many requests from your network. Wait a few minutes before trying again.</p>
-  <div class="actions">
+  <div class="summary">
+    <p class="badge">Error 429</p>
+    <h1 id="title-429">Too many requests</h1>
+    <p class="description">This site received too many requests from your network. Wait a few minutes before trying again.</p>
+    <div class="actions">
     <a class="button primary retry" href=""><svg class="icon icon-refresh" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 11a8.5 8.5 0 1 1 2.2 6.7M3.5 4.5V11H10"/></svg>Try again</a>
     <button type="button" class="button secondary more" aria-expanded="false" aria-controls="details-429" hidden>Error details<svg class="icon icon-down" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
-  <div class="details" id="details-429">
-
-    <p>Pause any automatic refreshes. If you still can’t get through after a break, share the Ray ID below with the site owner.</p>
   </div>
+  <div class="support"><div class="details" id="details-429">
+
+    <p>Pause any automatic refreshes. If you still can’t get through, send the site owner the Ray ID below.</p>
+  </div></div>
 </section>
 <svg class="scene" viewBox="0 0 680 540" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" data-art="clock">
   <defs>
@@ -1159,17 +1182,19 @@ code {
   </g>
 </svg></template>
   <template data-variant="1000"><section class="message" data-page="1000" aria-labelledby="title-1000">
-  <p class="badge">Error 1000</p>
-  <h1 id="title-1000">Request failed</h1>
-  <p class="description">Cloudflare couldn’t complete your request. The site’s settings may need attention.</p>
-  <div class="actions">
+  <div class="summary">
+    <p class="badge">Error 1000</p>
+    <h1 id="title-1000">Request failed</h1>
+    <p class="description">Cloudflare couldn’t complete your request. The site’s settings may need attention.</p>
+    <div class="actions">
     <a class="button primary retry" href=""><svg class="icon icon-refresh" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 11a8.5 8.5 0 1 1 2.2 6.7M3.5 4.5V11H10"/></svg>Try again</a>
     <button type="button" class="button secondary more" aria-expanded="false" aria-controls="details-1000" hidden>Error details<svg class="icon icon-down" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
-  <div class="details" id="details-1000">
-    <div class="error-box">1000 · DNS points to a prohibited IP</div>
-    <p>Only the site owner can change the site’s configuration. Share the error details and Ray ID below with them.</p>
   </div>
+  <div class="support"><div class="details" id="details-1000">
+    <div class="error-box">1000 · DNS points to a prohibited IP</div>
+    <p>Send the site owner this error and the Ray ID below so they can check the site’s settings.</p>
+  </div></div>
 </section>
 <svg class="scene" viewBox="0 0 680 540" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" data-art="globe">
   <defs>
@@ -1308,17 +1333,19 @@ code {
   </g>
 </svg></template>
   <template data-variant="waf"><section class="message" data-page="waf" aria-labelledby="title-waf">
-  <p class="badge">Error 403</p>
-  <h1 id="title-waf">Request blocked</h1>
-  <p class="description">A firewall rule on this site blocked your request. If this seems like a mistake, contact the site owner.</p>
-  <div class="actions">
+  <div class="summary">
+    <p class="badge">Error 403</p>
+    <h1 id="title-waf">Request blocked</h1>
+    <p class="description">A firewall rule on this site blocked your request. If this seems like a mistake, contact the site owner.</p>
+    <div class="actions">
     <button type="button" class="button primary copy" hidden><svg class="icon icon-copy" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M15.5 5V4.5a2 2 0 0 0-2-2h-9a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2H5"/></svg><span>Copy Ray ID</span></button>
     <button type="button" class="button secondary more" aria-expanded="false" aria-controls="details-waf" hidden>Block details<svg class="icon icon-down" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
-  <div class="details" id="details-waf">
-
-    <p>Include the Ray ID below and describe the action that triggered the block. The site owner can use those details to check the firewall rule.</p>
   </div>
+  <div class="support"><div class="details" id="details-waf">
+
+    <p>Tell the site owner what you were doing and include the Ray ID below so they can review the block.</p>
+  </div></div>
 </section>
 <svg class="scene" viewBox="0 0 680 540" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" data-art="shield">
   <defs>
@@ -1439,17 +1466,19 @@ code {
   </g>
 </svg></template>
   <template data-variant="country-block"><section class="message" data-page="country-block" aria-labelledby="title-country-block">
-  <p class="badge">Error 403</p>
-  <h1 id="title-country-block">Access restricted</h1>
-  <p class="description">This site limits access from your IP address or region. Contact the site owner if you think you should have access.</p>
-  <div class="actions">
+  <div class="summary">
+    <p class="badge">Error 403</p>
+    <h1 id="title-country-block">Access restricted</h1>
+    <p class="description">This site limits access from your IP address or region. Contact the site owner if you think you should have access.</p>
+    <div class="actions">
     <button type="button" class="button primary copy" hidden><svg class="icon icon-copy" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M15.5 5V4.5a2 2 0 0 0-2-2h-9a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2H5"/></svg><span>Copy Ray ID</span></button>
     <button type="button" class="button secondary more" aria-expanded="false" aria-controls="details-country-block" hidden>Block details<svg class="icon icon-down" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
-  <div class="details" id="details-country-block">
-
-    <p>The site owner controls these restrictions. Send them the Ray ID below so they can look up your request.</p>
   </div>
+  <div class="support"><div class="details" id="details-country-block">
+
+    <p>Send the site owner the Ray ID below so they can look up the restriction.</p>
+  </div></div>
 </section>
 <svg class="scene" viewBox="0 0 680 540" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" data-art="globe">
   <defs>
@@ -1590,11 +1619,14 @@ code {
   </g>
 </svg></template>
   <template data-variant="managed-challenge"><section class="message" data-page="managed-challenge" aria-labelledby="title-managed-challenge">
-  <p class="badge">Verification</p>
-  <h1 id="title-managed-challenge">Security check</h1>
-  <p class="description">Cloudflare is checking your connection to help protect this site from automated traffic. Follow any prompts to continue.</p>
-  <noscript><p class="notice">Enable JavaScript and cookies, then reload this page to continue.</p></noscript>
-  <div class="widget"><span class="widget-sample"><svg class="icon icon-shield" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 8 3v6c0 5-4.2 9.1-8 11-3.8-1.9-8-6-8-11V5Z"/><path d="m8.5 12 2.5 2.5 5-5"/></svg>Challenge preview</span></div>
+  <div class="summary">
+    <p class="badge">Verification</p>
+    <h1 id="title-managed-challenge">Security check</h1>
+    <p class="description">Cloudflare is checking your connection to help protect this site from automated traffic. Follow any prompts to continue.</p>
+    <noscript><p class="notice">Enable JavaScript and cookies, then reload this page to continue.</p></noscript>
+    <div class="widget"><span class="widget-sample"><svg class="icon icon-shield" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 8 3v6c0 5-4.2 9.1-8 11-3.8-1.9-8-6-8-11V5Z"/><path d="m8.5 12 2.5 2.5 5-5"/></svg>Challenge preview</span></div>
+  </div>
+  <div class="support"></div>
 </section>
 <svg class="scene" viewBox="0 0 680 540" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" data-art="shield">
   <defs>
@@ -1711,11 +1743,14 @@ code {
   </g>
 </svg></template>
   <template data-variant="challenge"><section class="message" data-page="challenge" aria-labelledby="title-challenge">
-  <p class="badge">Verification</p>
-  <h1 id="title-challenge">Verify you’re human</h1>
-  <p class="description">Complete the security check below to continue to the site.</p>
-  <noscript><p class="notice">Enable JavaScript and cookies, then reload this page to continue.</p></noscript>
-  <div class="widget"><span class="widget-sample"><svg class="icon icon-shield" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 8 3v6c0 5-4.2 9.1-8 11-3.8-1.9-8-6-8-11V5Z"/><path d="m8.5 12 2.5 2.5 5-5"/></svg>Challenge preview</span></div>
+  <div class="summary">
+    <p class="badge">Verification</p>
+    <h1 id="title-challenge">Verify you’re human</h1>
+    <p class="description">Complete the security check below to continue to the site.</p>
+    <noscript><p class="notice">Enable JavaScript and cookies, then reload this page to continue.</p></noscript>
+    <div class="widget"><span class="widget-sample"><svg class="icon icon-shield" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 8 3v6c0 5-4.2 9.1-8 11-3.8-1.9-8-6-8-11V5Z"/><path d="m8.5 12 2.5 2.5 5-5"/></svg>Challenge preview</span></div>
+  </div>
+  <div class="support"></div>
 </section>
 <svg class="scene" viewBox="0 0 680 540" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" data-art="browser">
   <defs>
@@ -1843,11 +1878,14 @@ code {
   </g>
 </svg></template>
   <template data-variant="js-challenge"><section class="message" data-page="js-challenge" aria-labelledby="title-js-challenge">
-  <p class="badge">Verification</p>
-  <h1 id="title-js-challenge">Checking your browser</h1>
-  <p class="description">Keep this page open while Cloudflare verifies your browser. You’ll continue automatically when the check is complete.</p>
-  <noscript><p class="notice">Enable JavaScript and cookies, then reload this page to continue.</p></noscript>
-  <div class="widget"><span class="widget-sample"><svg class="icon icon-shield" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 8 3v6c0 5-4.2 9.1-8 11-3.8-1.9-8-6-8-11V5Z"/><path d="m8.5 12 2.5 2.5 5-5"/></svg>Challenge preview</span></div>
+  <div class="summary">
+    <p class="badge">Verification</p>
+    <h1 id="title-js-challenge">Checking your browser</h1>
+    <p class="description">Keep this page open while Cloudflare verifies your browser. You’ll continue automatically when the check is complete.</p>
+    <noscript><p class="notice">Enable JavaScript and cookies, then reload this page to continue.</p></noscript>
+    <div class="widget"><span class="widget-sample"><svg class="icon icon-shield" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 8 3v6c0 5-4.2 9.1-8 11-3.8-1.9-8-6-8-11V5Z"/><path d="m8.5 12 2.5 2.5 5-5"/></svg>Challenge preview</span></div>
+  </div>
+  <div class="support"></div>
 </section>
 <svg class="scene" viewBox="0 0 680 540" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" data-art="browser">
   <defs>
@@ -1976,11 +2014,14 @@ code {
   </g>
 </svg></template>
   <template data-variant="country-challenge"><section class="message" data-page="country-challenge" aria-labelledby="title-country-challenge">
-  <p class="badge">Verification</p>
-  <h1 id="title-country-challenge">Verify your access</h1>
-  <p class="description">This site requires an extra security check for your network or region. Follow any prompts to continue.</p>
-  <noscript><p class="notice">Enable JavaScript and cookies, then reload this page to continue.</p></noscript>
-  <div class="widget"><span class="widget-sample"><svg class="icon icon-shield" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 8 3v6c0 5-4.2 9.1-8 11-3.8-1.9-8-6-8-11V5Z"/><path d="m8.5 12 2.5 2.5 5-5"/></svg>Challenge preview</span></div>
+  <div class="summary">
+    <p class="badge">Verification</p>
+    <h1 id="title-country-challenge">Verify your access</h1>
+    <p class="description">This site requires an extra security check for your network or region. Follow any prompts to continue.</p>
+    <noscript><p class="notice">Enable JavaScript and cookies, then reload this page to continue.</p></noscript>
+    <div class="widget"><span class="widget-sample"><svg class="icon icon-shield" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 8 3v6c0 5-4.2 9.1-8 11-3.8-1.9-8-6-8-11V5Z"/><path d="m8.5 12 2.5 2.5 5-5"/></svg>Challenge preview</span></div>
+  </div>
+  <div class="support"></div>
 </section>
 <svg class="scene" viewBox="0 0 680 540" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" data-art="globe">
   <defs>
@@ -2116,179 +2157,6 @@ code {
     </g>
   </g>
 </svg></template>
-  <script>
-(() => {
-"use strict";
-const root = document.documentElement;
-const theme = document.querySelector('.theme');
-const preference = matchMedia('(prefers-color-scheme: dark)');
-const themeKey = 'cf-error-pages:theme';
-const offline = document.querySelector('.offline');
-const ray = document.querySelector('.ray code');
-const feedback = document.querySelector('.feedback');
-let manualTheme = false;
-let dismiss;
-function setTheme(dark) {
-    root.dataset.theme = dark ? 'dark' : 'light';
-    theme.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-}
-function updateConnection() {
-    offline.hidden = navigator.onLine;
-}
-function notifyVisitor(message) {
-    feedback.textContent = message;
-    window.clearTimeout(dismiss);
-    dismiss = window.setTimeout(() => {
-        feedback.textContent = '';
-    }, 3000);
-}
-async function copyRay() {
-    try {
-        await navigator.clipboard.writeText(ray.textContent.trim());
-        notifyVisitor('Ray ID copied');
-    }
-    catch {
-        const selection = window.getSelection();
-        selection?.selectAllChildren(ray);
-        ray.scrollIntoView({ block: 'nearest' });
-        notifyVisitor('Select and copy the Ray ID manually');
-    }
-}
-function enhancePage() {
-    const more = document.querySelector('.more');
-    const panel = document.querySelector('.details');
-    if (panel && more) {
-        panel.hidden = true;
-        more.hidden = false;
-        more.addEventListener('click', () => {
-            panel.hidden = !panel.hidden;
-            more.setAttribute('aria-expanded', String(!panel.hidden));
-        });
-    }
-    document.querySelectorAll('.actions .copy, .ray .copy').forEach((button) => {
-        button.hidden = false;
-        button.addEventListener('click', copyRay);
-    });
-}
-if (ray.textContent?.trim().startsWith('::')) {
-    document.querySelector('.brand span').textContent = 'Template preview';
-    ray.textContent = '8f32c4a67be91d02';
-    document.querySelector('.ip code').textContent = '192.0.2.42';
-    const widget = document.querySelector('.widget');
-    if (widget?.textContent?.trim().startsWith('::')) {
-        widget.textContent = 'Cloudflare will display the security check here.';
-    }
-    const detailsBox = document.querySelector('.error-box');
-    if (detailsBox?.textContent?.trim().startsWith('::')) {
-        detailsBox.textContent = 'Cloudflare will display the specific error here.';
-    }
-    const region = document.querySelector('.region');
-    if (region?.textContent?.includes('::'))
-        region.textContent = ' · US';
-}
-else if (!document.querySelector('.picker')) {
-    const hostname = window.location.hostname;
-    if (hostname)
-        document.querySelector('.brand span').textContent = hostname;
-}
-const navigationEntry = performance.getEntriesByType('navigation')[0];
-const statusCode = navigationEntry?.responseStatus;
-if (statusCode && statusCode >= 500 && statusCode < 600) {
-    const badge = document.querySelector('[data-page="500"] .badge');
-    if (badge)
-        badge.textContent = `Error ${statusCode}`;
-}
-try {
-    const stored = localStorage.getItem(themeKey);
-    manualTheme = stored === 'dark' || stored === 'light';
-    setTheme(manualTheme ? stored === 'dark' : preference.matches);
-}
-catch {
-    setTheme(preference.matches);
-}
-theme.hidden = false;
-theme.addEventListener('click', () => {
-    manualTheme = true;
-    const dark = root.dataset.theme !== 'dark';
-    setTheme(dark);
-    try {
-        localStorage.setItem(themeKey, dark ? 'dark' : 'light');
-    }
-    catch {
-    }
-});
-preference.addEventListener('change', () => {
-    if (!manualTheme)
-        setTheme(preference.matches);
-});
-window.addEventListener('offline', updateConnection);
-window.addEventListener('online', updateConnection);
-updateConnection();
-enhancePage();
-"use strict";
-const picker = document.querySelector('.picker');
-const summary = picker.querySelector('summary');
-const main = document.querySelector('main');
-const variants = new Map();
-const first = document.createDocumentFragment();
-first.append(...Array.from(main.childNodes).map((node) => node.cloneNode(true)));
-variants.set('500', first);
-for (const template of document.querySelectorAll('template[data-variant]')) {
-    variants.set(template.dataset.variant, template.content);
-}
-function previewPage() {
-    const key = location.hash.slice(1);
-    const selected = variants.has(key) ? key : '500';
-    for (const link of picker.querySelectorAll('a')) {
-        if (link.dataset.preview === selected)
-            link.setAttribute('aria-current', 'page');
-        else
-            link.removeAttribute('aria-current');
-    }
-    if (main.querySelector('.message').dataset.page !== selected) {
-        main.replaceChildren(variants.get(selected).cloneNode(true));
-        enhancePage();
-    }
-    const title = main.querySelector('h1').textContent;
-    document.title = `${title} · Cloudflare error pages`;
-    const ip = document.querySelector('.ip');
-    ip.open = false;
-    document.querySelector('.region').hidden = !selected.startsWith('country-');
-    feedback.textContent = '';
-}
-picker.hidden = false;
-main.addEventListener('click', (event) => {
-    if (event.target instanceof Element && event.target.closest('.retry')) {
-        event.preventDefault();
-        location.reload();
-    }
-});
-document.querySelector('.skip').addEventListener('click', (event) => {
-    event.preventDefault();
-    main.focus();
-});
-document.addEventListener('click', (event) => {
-    if (event.target instanceof Element &&
-        (!picker.contains(event.target) || event.target.closest('a'))) {
-        picker.open = false;
-    }
-});
-document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && picker.open) {
-        picker.open = false;
-        summary.focus();
-    }
-});
-picker.addEventListener('focusout', (event) => {
-    if (event.relatedTarget && !picker.contains(event.relatedTarget))
-        picker.open = false;
-});
-window.addEventListener('hashchange', () => {
-    previewPage();
-    main.focus({ preventScroll: true });
-});
-previewPage();
-})();
-</script>
+  <script>(function(){let e=document.documentElement,t=document.querySelector(`.theme`),n=matchMedia(`(prefers-color-scheme: dark)`),r=`cf-error-pages:theme`,i=document.querySelector(`.offline`),a=document.querySelector(`.ray code`),o=document.querySelector(`.ip`),s=document.querySelector(`.feedback`),c=!1,l;function u(n){e.dataset.theme=n?`dark`:`light`,t.setAttribute(`aria-label`,n?`Switch to light mode`:`Switch to dark mode`)}function d(){i.hidden=navigator.onLine}function f(e){s.textContent=e,window.clearTimeout(l),l=window.setTimeout(()=>{s.textContent=``},3e3)}async function p(){try{await navigator.clipboard.writeText(a.textContent.trim()),f(`Ray ID copied`)}catch{window.getSelection()?.selectAllChildren(a),a.scrollIntoView({block:`center`}),f(`Select and copy the Ray ID manually`)}}function m(){s.textContent=``;let e=document.querySelector(`.actions .more`),t=document.querySelector(`.support > .details`);t&&e&&(t.hidden=!0,e.hidden=!1,e.addEventListener(`click`,()=>{t.hidden=!t.hidden,e.setAttribute(`aria-expanded`,String(!t.hidden)),t.hidden||t.scrollIntoView({block:`nearest`})})),document.querySelectorAll(`.actions .copy, .ray .copy`).forEach(e=>{e.hidden=!1,e.addEventListener(`click`,p)})}if(a.textContent?.trim().startsWith(`::`)){document.querySelector(`.brand span`).textContent=`Template preview`,a.textContent=`8f32c4a67be91d02`,document.querySelector(`.ip code`).textContent=`192.0.2.42`;let e=document.querySelector(`.widget`);e?.textContent?.trim().startsWith(`::`)&&(e.textContent=`Cloudflare will display the security check here.`);let t=document.querySelector(`.error-box`);t?.textContent?.trim().startsWith(`::`)&&(t.textContent=`Cloudflare will display the specific error here.`);let n=document.querySelector(`.region`);n?.textContent?.includes(`::`)&&(n.textContent=` · US`)}else if(!document.querySelector(`.picker`)){let e=window.location.hostname;e&&(document.querySelector(`.brand span`).textContent=e)}let h=performance.getEntriesByType(`navigation`)[0]?.responseStatus;if(h&&h>=500&&h<600){let e=document.querySelector(`[data-page="500"] .badge`);e&&(e.textContent=`Error ${h}`)}try{let e=localStorage.getItem(r);c=e===`dark`||e===`light`,u(c?e===`dark`:n.matches)}catch{u(n.matches)}t.hidden=!1,t.addEventListener(`click`,()=>{c=!0;let t=e.dataset.theme!==`dark`;u(t);try{localStorage.setItem(r,t?`dark`:`light`)}catch{}}),n.addEventListener(`change`,()=>{c||u(n.matches)}),o.addEventListener(`keydown`,e=>{e.key===`Escape`&&o.open&&(o.open=!1,o.querySelector(`summary`).focus())}),window.addEventListener(`pagehide`,()=>{o.open=!1}),window.addEventListener(`offline`,d),window.addEventListener(`online`,d),d(),m();let g=document.querySelector(`.picker`),_=g.querySelector(`summary`),v=Array.from(g.querySelectorAll(`a`)),y=document.querySelector(`main`),b=/* @__PURE__ */ new Map,x=document.createDocumentFragment();x.append(...Array.from(y.childNodes).map(e=>e.cloneNode(!0))),b.set(`500`,x);for(let e of document.querySelectorAll(`template[data-variant]`))b.set(e.dataset.variant,e.content);function S(){let e=location.hash.slice(1),t=b.has(e)?e:`500`;for(let e of v)e.dataset.preview===t?e.setAttribute(`aria-current`,`page`):e.removeAttribute(`aria-current`);y.querySelector(`.message`).dataset.page!==t&&(y.replaceChildren(b.get(t).cloneNode(!0)),m());let n=y.querySelector(`h1`).textContent;document.title=`${n} · Cloudflare error pages`;let r=document.querySelector(`.ip`);r.open=!1,document.querySelector(`.region`).hidden=!t.startsWith(`country-`)}g.hidden=!1,y.addEventListener(`click`,e=>{e.target instanceof Element&&e.target.closest(`.retry`)&&(e.preventDefault(),location.reload())}),document.querySelector(`.skip`).addEventListener(`click`,e=>{e.preventDefault(),y.focus()}),document.addEventListener(`click`,e=>{e.target instanceof Element&&(!g.contains(e.target)||e.target.closest(`a`))&&(g.open=!1)}),document.addEventListener(`keydown`,e=>{e.key===`Escape`&&g.open&&(g.open=!1,_.focus())}),g.addEventListener(`keydown`,e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;let t=v.findIndex(e=>e===document.activeElement),n;switch(e.key){case`ArrowDown`:n=(t+1)%v.length;break;case`ArrowUp`:n=t<=0?v.length-1:t-1;break;case`Home`:n=0;break;case`End`:n=v.length-1;break;default:return}e.preventDefault(),g.open=!0,v[n].focus()}),g.addEventListener(`focusout`,e=>{e.relatedTarget&&!g.contains(e.relatedTarget)&&(g.open=!1)}),window.addEventListener(`hashchange`,()=>{S(),y.focus({preventScroll:!0})}),S()})();</script>
 </body>
 </html>

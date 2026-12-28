@@ -33,7 +33,7 @@ See the [publishing runbook](docs/publishing.md) for optional R2 sync, troublesh
 
 ## Develop
 
-The committed files work without a build step. To change them, use Node.js 24.12 or later and npm.
+The committed files work without a build step. To change them, use Node.js 24.15+ on the 24.x line or Node.js 26+ and npm.
 
 ```sh
 npm ci --ignore-scripts
@@ -67,4 +67,4 @@ npx playwright install --only-shell chromium
 npm test
 ```
 
-For checks without a browser, run `npm run test:static`. See [TESTING.md](TESTING.md) for Firefox, WebKit, visual comparisons and coverage.
+For checks without a browser, run `npm run test:static`. Run `npm run coverage` for a report on every TypeScript file in `src/` and `scripts/`. CI requires 100% coverage of lines, statements, branches and functions in each file. See [TESTING.md](TESTING.md) for the browser suite and visual comparisons.

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { drawing } from './art/index.ts';
 import { icon, mark } from './icons.ts';
-import { boxToken, pages, type PageSpec } from './pages.ts';
+import { boxToken, exampleRequest, pages, type PageSpec } from './pages.ts';
 
 export type Assets = Readonly<{
   css: string;
@@ -10,9 +10,6 @@ export type Assets = Readonly<{
   font: string;
   license: string;
 }>;
-
-const sampleRay = '8f32c4a67be91d02';
-const sampleIP = '192.0.2.42';
 
 function options(kind: PageSpec['kind']) {
   return pages
@@ -39,11 +36,10 @@ function policy(script: string) {
   return `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-${digest}'; style-src 'unsafe-inline'; font-src data:; img-src data:">`;
 }
 
-function action(page: Extract<PageSpec, { kind: 'error' }>, preview: boolean) {
+type ErrorPage = Extract<PageSpec, { kind: 'error' }>;
+
+function actions(page: ErrorPage) {
   const blocked = page.code === '403';
-  const box = boxToken(page);
-  const diagnostic =
-    page.id === '500' ? '500 · Internal server error' : '1000 · DNS points to a prohibited IP';
   const more = blocked ? 'Block details' : 'Error details';
   return `<div class="actions">
     ${
@@ -52,8 +48,14 @@ function action(page: Extract<PageSpec, { kind: 'error' }>, preview: boolean) {
         : `<a class="button primary retry" href="">${icon('refresh')}Try again</a>`
     }
     <button type="button" class="button secondary more" aria-expanded="false" aria-controls="details-${page.id}" hidden>${more}${icon('down')}</button>
-  </div>
-  <div class="details" id="details-${page.id}">
+  </div>`;
+}
+
+function details(page: ErrorPage, preview: boolean) {
+  const box = boxToken(page);
+  const diagnostic =
+    page.id === '500' ? '500 · Internal server error' : '1000 · DNS points to a prohibited IP';
+  return `<div class="details" id="details-${page.id}">
     ${box ? `<div class="error-box">${preview ? diagnostic : box}</div>` : ''}
     <p>${page.help}</p>
   </div>`;
@@ -68,15 +70,18 @@ function content(page: PageSpec, preview: boolean) {
   const sampleWidget = `<span class="widget-sample">${icon('shield')}Challenge preview</span>`;
 
   return `<section class="message" data-page="${page.id}" aria-labelledby="title-${page.id}">
-  <p class="badge">${badge}</p>
-  <h1 id="title-${page.id}">${page.title}</h1>
-  <p class="description">${page.description}</p>
-  ${
-    challenge
-      ? `<noscript><p class="notice">Enable JavaScript and cookies, then reload this page to continue.</p></noscript>
-  <div class="widget">${preview ? sampleWidget : boxToken(page)}</div>`
-      : action(page, preview)
-  }
+  <div class="summary">
+    <p class="badge">${badge}</p>
+    <h1 id="title-${page.id}">${page.title}</h1>
+    <p class="description">${page.description}</p>
+    ${
+      challenge
+        ? `<noscript><p class="notice">Enable JavaScript and cookies, then reload this page to continue.</p></noscript>
+    <div class="widget">${preview ? sampleWidget : boxToken(page)}</div>`
+        : actions(page)
+    }
+  </div>
+  <div class="support">${challenge ? '' : details(page, preview)}</div>
 </section>
 ${drawing(page)}`;
 }
@@ -86,7 +91,7 @@ export function render(assets: Assets, page?: PageSpec): string {
   const initial = page ?? pages[0];
   const title = preview ? 'Cloudflare error pages' : initial.title;
   const region = page?.id === 'country-challenge' || page?.id === 'country-block';
-  const script = `\n(() => {\n${assets.script}${preview ? assets.previewScript : ''}})();\n`;
+  const script = preview ? assets.previewScript : assets.script;
   const favicon = encodeURIComponent(
     mark.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '),
   );
@@ -125,13 +130,13 @@ ${assets.css}</style>
   </main>
   <footer>
     <div class="request">
-      <div class="ray">Ray ID <code>${preview ? sampleRay : '::RAY_ID::'}</code>
+      <div class="ray">Ray ID <code>${preview ? exampleRequest.ray : '::RAY_ID::'}</code>
         <button type="button" class="copy" aria-label="Copy Ray ID" hidden>${icon('copy')}</button>
       </div>
       <details class="ip">
         <summary>Your IP <span>${icon('eye')}<span class="reveal">Click to reveal</span><span class="conceal">Hide</span></span></summary>
-        <code>${preview ? sampleIP : '::CLIENT_IP::'}</code>
-        ${region || preview ? `<span class="region"${preview ? ' hidden' : ''}> · ${preview ? 'US' : '::GEO::'}</span>` : ''}
+        <code>${preview ? exampleRequest.ip : '::CLIENT_IP::'}</code>
+        ${region || preview ? `<span class="region"${preview ? ' hidden' : ''}> · ${preview ? exampleRequest.region : '::GEO::'}</span>` : ''}
       </details>
     </div>
     <a class="credit" href="https://www.cloudflare.com/what-is-cloudflare/" target="_blank" rel="noopener noreferrer">${icon('shield')}Protected by <strong>Cloudflare</strong>${icon('external')}</a>

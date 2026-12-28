@@ -250,7 +250,7 @@ main {
   height: 0.45rem;
   border-radius: 50%;
 }
-.message > h1 {
+.summary > h1 {
   font-size: clamp(3.15rem, 5.4vw, 5rem);
   font-weight: 620;
   line-height: 1.04;
@@ -323,7 +323,7 @@ main {
   font-size: 0.95rem;
   max-width: 27rem;
   margin-block: 1.25rem;
-  border-left: 2px solid var(--border);
+  border-left: 2px solid var(--accent);
   padding-left: 1rem;
   overflow-wrap: anywhere;
 }
@@ -457,6 +457,7 @@ code {
   transform: translateX(-50%);
   width: max-content;
   max-width: 90vw;
+  pointer-events: none;
   font-size: 0.9rem;
   background: var(--ink);
   color: var(--paper);
@@ -507,6 +508,24 @@ code {
   }
 }
 
+/* Let diagnostics use the space below the buttons before moving the message. */
+@media (width > 53rem) {
+  .message {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .message::before {
+    content: '';
+  }
+  .message::before,
+  .support {
+    flex: 1 1 0px;
+  }
+  .details {
+    margin-bottom: 0;
+  }
+}
 @media (max-width: 67rem) {
   body {
     padding-inline: 5vw;
@@ -549,7 +568,7 @@ code {
     text-align: center;
     max-width: 31rem;
   }
-  .message > h1 {
+  .summary > h1 {
     font-size: clamp(2.65rem, 8vw, 3.4rem);
     margin-block: 1.05rem 0.9rem;
   }

@@ -10,6 +10,8 @@ type Page = Readonly<
   )
 >;
 
+export const exampleRequest = { ray: '8f32c4a67be91d02', ip: '192.0.2.42', region: 'US' } as const;
+
 // IDs correspond to the existing public filenames. Keep all visitor-facing copy here.
 export const pages = [
   {
@@ -19,7 +21,7 @@ export const pages = [
     label: 'Server error',
     title: 'Server error',
     description: 'The server couldn’t complete your request. Please wait a moment and try again.',
-    help: 'If the error continues, contact the site owner. Include the Ray ID below and what you were doing when the error occurred.',
+    help: 'If this keeps happening, send the site owner the Ray ID below and describe what you were doing.',
     art: 'server',
   },
   {
@@ -30,7 +32,7 @@ export const pages = [
     title: 'Too many requests',
     description:
       'This site received too many requests from your network. Wait a few minutes before trying again.',
-    help: 'Pause any automatic refreshes. If you still can’t get through after a break, share the Ray ID below with the site owner.',
+    help: 'Pause any automatic refreshes. If you still can’t get through, send the site owner the Ray ID below.',
     art: 'clock',
   },
   {
@@ -41,7 +43,7 @@ export const pages = [
     title: 'Request failed',
     description:
       'Cloudflare couldn’t complete your request. The site’s settings may need attention.',
-    help: 'Only the site owner can change the site’s configuration. Share the error details and Ray ID below with them.',
+    help: 'Send the site owner this error and the Ray ID below so they can check the site’s settings.',
     art: 'globe',
   },
   {
@@ -52,7 +54,7 @@ export const pages = [
     title: 'Request blocked',
     description:
       'A firewall rule on this site blocked your request. If this seems like a mistake, contact the site owner.',
-    help: 'Include the Ray ID below and describe the action that triggered the block. The site owner can use those details to check the firewall rule.',
+    help: 'Tell the site owner what you were doing and include the Ray ID below so they can review the block.',
     art: 'shield',
   },
   {
@@ -63,7 +65,7 @@ export const pages = [
     title: 'Access restricted',
     description:
       'This site limits access from your IP address or region. Contact the site owner if you think you should have access.',
-    help: 'The site owner controls these restrictions. Send them the Ray ID below so they can look up your request.',
+    help: 'Send the site owner the Ray ID below so they can look up the restriction.',
     art: 'globe',
   },
   {

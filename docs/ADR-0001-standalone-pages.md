@@ -15,4 +15,6 @@ The page uses the browser’s hostname as text. The 5xx badge uses the actual re
 
 The IP address and regional details are hidden behind a native disclosure. They still exist in the HTML delivered to the visitor. The clipboard control copies only the Ray ID. The only persistent browser value written by these templates is a manually chosen theme under `cf-error-pages:theme`. If storage is blocked, the switch still works on the current page.
 
-The local gallery uses illustrative values and allows switching cases by URL fragment. Opening an unresolved template directly with JavaScript enabled shows **Template preview**. Only Cloudflare substitutes live data or runs a real challenge.
+The disclosure closes when the visitor presses Escape inside it or leaves the page. The preview also hides those details when switching cases. In the page picker, arrow keys move between cases, Home and End jump to the first and last options, and Escape returns focus to the trigger.
+
+Rolldown bundles the page script and the gallery separately. Only the gallery contains the page picker. The local gallery uses illustrative values and allows switching cases by URL fragment. Opening an unresolved template directly with JavaScript enabled shows **Template preview**. Only Cloudflare substitutes live data or runs a real challenge.

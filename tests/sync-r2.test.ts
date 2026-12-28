@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { expect, it, vi } from 'vitest';
-import { syncToR2 } from '../scripts/sync-r2.ts';
+import { afterEach, expect, it, vi } from 'vitest';
+import { syncToR2 } from '../scripts/r2.ts';
 import { pages } from '../src/pages.ts';
 
 const host = `${'a'.repeat(32)}.eu.r2.cloudflarestorage.com`;
@@ -11,9 +11,20 @@ const env = {
   AWS_SECRET_ACCESS_KEY: 'test',
 };
 
-it('uploads and verifies every deployable file without shipping index.html', () => {
+const cli = vi.hoisted(() => vi.fn<(binary: string, args: string[]) => Buffer>());
+vi.mock('node:child_process', () => ({ execFileSync: cli }));
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+it('uploads and verifies every deployable file without shipping index.html', async () => {
+  for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
+  const log = vi.spyOn(console, 'log').mockImplementation(() => {});
   const objects = new Map<string, Buffer>();
-  syncToR2(env, (args) => {
+  cli.mockImplementation((binary, args) => {
+    expect(binary).toBe('aws');
     const [service, operation, source, target] = args;
     expect([service, operation]).toEqual(['s3', 'cp']);
     expect(args).toContain(`https://${host}`);
@@ -22,13 +33,20 @@ it('uploads and verifies every deployable file without shipping index.html', () 
     objects.set(target!, readFileSync(source!));
     return Buffer.alloc(0);
   });
+  await import('../scripts/sync-r2.ts');
+  expect(cli).toHaveBeenCalledTimes(pages.length * 2);
+  expect(log).toHaveBeenCalledWith('Verified 9 error pages in R2.');
   expect([...objects.keys()]).toEqual(pages.map((p) => `s3://example-templates/${p.id}.html`));
 });
 
 it.each([
   { R2_ENDPOINT: '' },
+  { R2_ENDPOINT: 'http://' + host },
   { R2_ENDPOINT: 'untrusted.example' },
   { R2_ENDPOINT: `${host}.example` },
+  { R2_BUCKET_NAME: '' },
+  { R2_BUCKET_NAME: 'a'.repeat(64) },
+  { R2_BUCKET_NAME: '-starts-with-dash' },
   { R2_BUCKET_NAME: 'bad/bucket' },
   { AWS_ACCESS_KEY_ID: '' },
   { AWS_SECRET_ACCESS_KEY: '' },

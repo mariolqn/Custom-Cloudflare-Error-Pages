@@ -29,6 +29,16 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run test:static
+      - name: Report coverage
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        run: |
+          jq -r '
+            "### TypeScript coverage",
+            "| Metric | Covered | Total | Coverage |",
+            "| --- | ---: | ---: | ---: |",
+            (.total | to_entries[] | select(.key != "branchesTrue") |
+              "| \(.key) | \(.value.covered) | \(.value.total) | \(.value.pct)% |")
+          ' coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
       - run: npm audit --audit-level=high
       - run: npm sbom --sbom-format=cyclonedx > sbom.json
       - run: npx playwright install --with-deps --only-shell chromium firefox webkit

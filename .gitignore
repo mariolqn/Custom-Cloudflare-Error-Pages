@@ -24,6 +24,7 @@ videos/
 traces/
 *.png
 !tests/baselines/*.png
+!tests/baselines/linux/*.png
 *.jpg
 *.jpeg
 *.mp4

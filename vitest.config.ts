@@ -5,10 +5,10 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.ts', 'scripts/sync-r2.ts'],
-      // These scripts run inside each real page and are covered by Playwright.
-      exclude: ['src/browser.ts', 'src/preview.ts'],
-      thresholds: { lines: 90, branches: 90, statements: 90, functions: 90 },
+      include: ['src/**/*.ts', 'scripts/**/*.ts'],
+      reporter: ['text', 'text-summary', 'html', 'json', 'json-summary', 'lcovonly'],
+      skipFull: false,
+      thresholds: { perFile: true, lines: 100, branches: 100, statements: 100, functions: 100 },
     },
   },
 });
